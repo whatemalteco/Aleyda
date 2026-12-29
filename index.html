@@ -48,7 +48,6 @@ nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 
 nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:24px;stroke:currentColor}nav a.on{color:var(--rose);background:var(--soft);border-radius:22px}nav a.on span{font-weight:800}
 </style>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 36v24" stroke="#5E9E57" stroke-width="3.2" stroke-linecap="round"/><path d="M32 56c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#78B86C"/><path d="M32 51c7-2 12-7 13-14-7 2-11 7-13 14z" fill="#68AC5D"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#EC5C8E"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#F78FB3"/></svg><span class="script">Aleyda</span><p>Tu salud, con cariño</p></div>
-<header class="top"><div class="b"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 36v24" stroke="#5E9E57" stroke-width="3.2" stroke-linecap="round"/><path d="M32 56c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#78B86C"/><path d="M32 51c7-2 12-7 13-14-7 2-11 7-13 14z" fill="#68AC5D"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#EC5C8E"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#F78FB3"/></svg><span class="script">Aleyda</span></div><span class="mut" id="topDate" style="font-size:14px;font-weight:700"></span></header>
 <main>
 <section class="view on" id="v-inicio" aria-label="Inicio">
   <div>
@@ -194,10 +193,20 @@ nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:
 <style>
 /* ===== Rediseño estilo Apple + tulipanes ===== */
 :root{--bg:#F6F1F3;--card:#FFFFFF;--ink:#1D1418;--mut:#6F5E66;--rose:#D23C74;--on:#FFFFFF;--soft:#FCE8EF;--line:rgba(60,20,40,.10);--sh:0 1px 2px rgba(40,10,25,.05),0 8px 24px rgba(40,10,25,.05)}
-body{background:var(--bg);font:16px/1.45 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+body{background:linear-gradient(180deg,#FFE2ED 0,#FBEEF3 420px,#FFF2EA 100%) fixed;font:16px/1.45 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 h1{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.028em}h2{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.018em}
 .lab{font-size:12.5px;font-weight:700;letter-spacing:.05em;color:var(--rose)}
-main{padding-top:14px}
+main{padding-top:calc(22px + env(safe-area-inset-top))}
+.view{animation:none}
+.view.in-r{animation:slideR .45s cubic-bezier(.22,.8,.24,1)}.view.in-l{animation:slideL .45s cubic-bezier(.22,.8,.24,1)}
+@keyframes slideR{from{opacity:0;transform:translateX(28px)}}@keyframes slideL{from{opacity:0;transform:translateX(-28px)}}
+.view.on>*{animation:rise .55s cubic-bezier(.22,.8,.24,1) both}
+.view.on>*:nth-child(2){animation-delay:.04s}.view.on>*:nth-child(3){animation-delay:.08s}.view.on>*:nth-child(4){animation-delay:.12s}.view.on>*:nth-child(5){animation-delay:.16s}.view.on>*:nth-child(6){animation-delay:.2s}.view.on>*:nth-child(n+7){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.seg{position:relative}.seg button{position:relative;z-index:1;background:transparent!important;box-shadow:none!important;transition:color .3s ease}
+.seg-ind{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.10),0 4px 10px rgba(0,0,0,.06);transition:transform .45s cubic-bezier(.3,1.2,.4,1),width .45s cubic-bezier(.3,1.2,.4,1)}
+.sheet{transform:translateY(100%);transition:transform .5s cubic-bezier(.32,.72,0,1)}.sheet-bg{transition:opacity .35s ease}.sheet-bg:not(.open) .sheet{transition-duration:.3s;transition-timing-function:ease-in}
+#plato{transition:opacity .2s ease,transform .2s ease}#plato.out{opacity:0;transform:scale(.98)}
 .btn{background:var(--rose);border-radius:14px;min-height:50px;font-weight:700;font-size:17px;letter-spacing:-.01em;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
 .btn:active{transform:scale(.97);opacity:.88}
 .btn.alt{background:var(--soft);color:var(--rose);border:0}.btn.light{background:var(--rose);color:#fff}.btn.ghost{background:transparent;color:var(--rose);font-weight:600}
@@ -483,7 +492,10 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheetBg').hidde
 const TABS = ['inicio', 'presion', 'comidas', 'calma'];
 function show(tab) {
   if (!TABS.includes(tab)) tab = 'inicio';
-  TABS.forEach(t => { $('v-' + t).classList.toggle('on', t === tab); });
+  const prev = show.cur, dir = prev && TABS.indexOf(tab) < TABS.indexOf(prev) ? 'in-l' : 'in-r';
+  show.cur = tab;
+  TABS.forEach(t => { const v = $('v-' + t); v.classList.toggle('on', t === tab); v.classList.remove('in-l', 'in-r'); });
+  if (prev && prev !== tab) { const v = $('v-' + tab); void v.offsetWidth; v.classList.add(dir); }
   document.querySelectorAll('nav a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   if (tab === 'inicio') renderInicio();
   if (tab === 'presion') renderPresion();
@@ -494,11 +506,22 @@ function show(tab) {
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go; });
 
+// selector con pastilla que se desliza
+function segInd(seg) {
+  const sel = seg.querySelector('[aria-selected=true]'); if (!sel) return;
+  const ind = document.createElement('span'); ind.className = 'seg-ind'; seg.prepend(ind);
+  const to = { l: sel.offsetLeft, w: sel.offsetWidth };
+  if (!to.w) return;
+  const from = seg._prev || to;
+  ind.style.transition = 'none'; ind.style.transform = `translateX(${from.l}px)`; ind.style.width = from.w + 'px';
+  void ind.offsetWidth; ind.style.transition = '';
+  ind.style.transform = `translateX(${to.l}px)`; ind.style.width = to.w + 'px';
+  seg._prev = to;
+}
 // ---------- INICIO ----------
 function renderInicio() {
   const now = new Date(), h = now.getHours();
   $('saludo').innerHTML = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ', <span class="script" style="font-size:36px">Aleyda</span>';
-  $('topDate').textContent = now.toLocaleDateString('es-GT', { day: 'numeric', month: 'short' });
   const f = now.toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' });
   $('fecha').textContent = f.charAt(0).toUpperCase() + f.slice(1);
   const tk = S.taken[dayKey(now)] || {};
@@ -599,6 +622,7 @@ function renderPresion() {
   $('nMedidas').textContent = bp.length ? bp.length + (bp.length === 1 ? ' medida' : ' medidas') : '';
   $('rango').innerHTML = [['7', '7 días'], ['30', '30 días'], ['all', 'Todo']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === rango}" data-r="${k}">${n}</button>`).join('');
   $('rango').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rango = b.dataset.r; renderPresion(); });
+  segInd($('rango'));
   drawChart(true);
   renderResumen();
   $('hist').innerHTML = bp.slice(0, 30).map(b => `<button class="item" type="button" data-bp="${esc(b.id)}"><div style="flex:1"><p style="font-weight:800;font-variant-numeric:tabular-nums">${b.sys} / ${b.dia} <span class="mut" style="font-weight:600">· pulso ${b.pulse}</span></p><p class="mut" style="font-size:14px">${esc(fmtDate(b.ts))}</p></div></button>`).join('') || '<p class="item mut" style="cursor:default">Aquí verás tus medidas.</p>';
@@ -893,6 +917,7 @@ function renderComidas() {
   if (!renderComidas.done) { cat = h < 10 ? 'des' : h < 15 ? 'alm' : h < 17 ? 'ref' : 'cen'; renderComidas.done = 1; }
   $('cats').innerHTML = CATS.map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === cat}" data-cat="${k}">${n}</button>`).join('');
   $('cats').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; renderComidas(); });
+  segInd($('cats'));
   if (!cur[cat]) cur[cat] = pick(cat);
   drawPlato();
   const list = RECETAS.filter(r => r.cat === cat);
@@ -907,7 +932,7 @@ function drawPlato() {
   $('plato').innerHTML = `${picHtml(r, 'pic')}${!fotos[r.id] && COMMONS[r.id] ? `<a class="credit" href="${cPage(COMMONS[r.id])}" target="_blank" rel="noopener">Foto: Wikimedia Commons</a>` : ''}<div class="in"><h2 style="font-size:23px">${esc(r.name)}</h2><div class="tags"><span class="tag" style="color:var(--rose)">${esc(r.cost)}</span><span class="tag">${esc(r.time)}</span>${r.where ? `<span class="tag">${esc(r.where)}</span>` : ''}</div><div><p class="lab" style="margin-bottom:6px">NECESITAS</p><ul class="ing">${r.ing.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>${r.tip ? `<p class="tip">${esc(r.tip)}</p>` : ''}</div>`;
   $('plato').style.animation = 'none'; void $('plato').offsetWidth; $('plato').style.animation = 'fade .35s ease';
 }
-$('otra').onclick = () => { cur[cat] = pick(cat, cur[cat]?.id); drawPlato(); };
+$('otra').onclick = () => { const p = $('plato'); p.classList.add('out'); setTimeout(() => { cur[cat] = pick(cat, cur[cat]?.id); drawPlato(); p.classList.remove('out'); }, 200); };
 $('fotoPlato').onchange = e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const r = cur[cat], url = URL.createObjectURL(f), img = new Image();
@@ -930,6 +955,7 @@ function renderCalma() {
   $('frase').textContent = FRASES[(dayNum() + fOff) % FRASES.length];
   $('mins').innerHTML = [1, 3, 5].map(m => `<button type="button" role="tab" aria-selected="${m === bMin}" data-min="${m}">${m} min</button>`).join('');
   $('mins').querySelectorAll('[data-min]').forEach(b => b.onclick = () => { if (bTimer) return; bMin = +b.dataset.min; renderCalma(); });
+  segInd($('mins'));
   if (!bTimer) $('breTime').textContent = bMin + ' minuto' + (bMin > 1 ? 's' : '');
 }
 $('otroVerso').onclick = () => { vOff++; renderCalma(); };
