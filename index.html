@@ -59,6 +59,7 @@ nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:
     <div class="row"><h2>Medicinas de hoy</h2><button class="btn ghost" id="editMeds" type="button">Editar</button></div>
     <div class="list" id="hoy"></div>
   </div>
+  <div class="card" id="recordar"></div>
   <button class="card" type="button" id="ultimaMini" data-go="presion" hidden style="border:0;text-align:left;cursor:pointer;font:inherit;color:inherit"></button>
   <button class="btn ghost" type="button" id="respaldo">Copia de seguridad de mis datos</button>
 </section>
@@ -219,7 +220,8 @@ main{padding-top:calc(22px + env(safe-area-inset-top))}
 .hero .big{font-size:clamp(30px,8.8vw,38px);white-space:nowrap}
 .list{border-radius:18px;box-shadow:var(--sh)}.item{border-bottom:0;position:relative;transition:background .2s ease}.item:active{background:#F8F2F5}
 .item+.item::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
-.chip{font-weight:700;font-size:13px;border-radius:10px}.chip.ok{background:#E7F5EC;color:#1F7A41}.chip.wait{background:#FFF1E2;color:#9C560E}
+.chip{font-weight:700;font-size:13px;border-radius:10px}.chip.next{background:var(--rose);color:#fff}.chip.later{background:#F1ECEE;color:#6F5E66}.chip.late{background:#FFEBD6;color:#A04C08}.item.done p{opacity:.55}
+#proxima.swap{animation:swapIn .5s cubic-bezier(.22,.8,.24,1)}@keyframes swapIn{from{opacity:0;transform:translateY(10px) scale(.98)}}.chip.ok{background:#E7F5EC;color:#1F7A41}.chip.wait{background:#FFF1E2;color:#9C560E}
 .seg{background:rgba(118,104,111,.12);border-radius:12px;padding:3px;gap:2px}.seg button{border-radius:10px;min-height:42px;font-weight:600;font-size:14px;color:var(--ink)}
 .seg button[aria-selected=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.10),0 4px 10px rgba(0,0,0,.06)}
 .top{background:rgba(246,241,243,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
@@ -242,6 +244,8 @@ nav a{color:#86747C;font-weight:600}nav a.on{color:var(--rose);background:rgba(2
 #circ .pl,#circ .pr{transition-property:transform;transition-duration:inherit;transition-timing-function:ease-in-out}
 #circ.open .pl{transform:rotate(-16deg)}#circ.open .pr{transform:rotate(16deg)}
 .circle-wrap p{top:auto;bottom:0;color:var(--rose);text-shadow:none;font-size:19px}
+.bell{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--rose);flex:none}.bell.on{background:var(--rose);color:#fff}
+#recordar{gap:14px}
 .bloom{position:fixed;inset:0;z-index:50;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.7),rgba(255,255,255,0) 60%);animation:bfade 1.9s ease forwards}
 .bloom svg{width:180px;height:180px;overflow:visible;animation:bgrow 1.2s cubic-bezier(.2,.9,.3,1.25) forwards}
 .bloom .pl,.bloom .pr{transform-box:view-box;transform-origin:60px 66px;animation:bopenL 1s .25s ease forwards}.bloom .pr{animation-name:bopenR}
@@ -529,25 +533,41 @@ function renderInicio() {
   $('fecha').textContent = f.charAt(0).toUpperCase() + f.slice(1);
   const tk = S.taken[dayKey(now)] || {};
   const meds = S.meds.slice().sort((a, b) => a.time.localeCompare(b.time));
-  const next = meds.find(m => !tk[m.id]);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const mins = t => { const [hh, mm] = t.split(':').map(Number); return hh * 60 + mm; };
+  const estado = m => tk[m.id] ? 'tomada' : nowMin > mins(m.time) + 30 ? 'atrasada' : 'pendiente';
+  const late = meds.filter(m => estado(m) === 'atrasada');
+  const next = late[0] || meds.find(m => estado(m) === 'pendiente');
   const p = $('proxima');
+  const prevKey = p.dataset.k, key = next ? next.id : (meds.length ? 'listo' : 'vacio');
   if (!meds.length) {
     p.innerHTML = '<p class="lab">MEDICINAS</p><p>Todavía no hay medicinas. Agrega la primera.</p><button class="btn light" type="button" id="addFirst">Agregar medicina</button>';
     $('addFirst').onclick = editMeds;
   } else if (next) {
-    p.innerHTML = `<div class="medrow"><div class="medtul">${TULB}</div><div style="display:flex;flex-direction:column;gap:2px"><p class="lab">PRÓXIMA MEDICINA</p><p class="big">${esc(ampm(next.time))}</p><p style="font-size:19px;font-weight:700">${esc(next.name)}</p><p class="mut">${esc(next.dose)}</p></div></div><button class="btn light glow" type="button" id="tomar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ya me la tomé</button>`;
+    const atras = estado(next) === 'atrasada', cerca = Math.abs(nowMin - mins(next.time)) <= 30;
+    const lab = atras ? `<p class="lab" style="color:#B4560B">SE TE PASÓ ESTA</p>` : `<p class="lab">${cerca ? 'TE TOCA AHORA' : 'TU SIGUIENTE PASTILLA'}</p>`;
+    p.innerHTML = `<div class="medrow"><div class="medtul">${TULB}</div><div style="display:flex;flex-direction:column;gap:2px">${lab}<p class="big">${esc(ampm(next.time))}</p><p style="font-size:19px;font-weight:700">${esc(next.name)}</p><p class="mut">${esc(next.dose)}</p></div></div><button class="btn light glow" type="button" id="tomar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ya me la tomé</button>`;
     $('tomar').onclick = () => markTaken(next.id);
   } else {
     p.innerHTML = `<div class="medrow"><div class="medtul">${TULB}</div><div style="display:flex;flex-direction:column;gap:4px"><p class="lab">MEDICINAS</p><h2>¡Listo, Aleyda! Ya tomaste todas tus medicinas de hoy.</h2><p class="mut">Muy bien hecho.</p></div></div>`;
   }
+  if (prevKey && prevKey !== key) { p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap'); }
+  p.dataset.k = key;
+  const TAG = {
+    tomada: m => `<span class="chip ok">Tomada ${esc(ampm(tk[m.id]))}</span>`,
+    atrasada: () => '<span class="chip late">Atrasada</span>',
+    sigue: () => '<span class="chip next">Sigue</span>',
+    pendiente: () => '<span class="chip later">Más tarde</span>'
+  };
   $('hoy').innerHTML = meds.map(m => {
-    const t = tk[m.id];
-    return `<button class="item" type="button" data-med="${esc(m.id)}"><div style="flex:1"><p style="font-weight:800">${esc(ampm(m.time))} · ${esc(m.name)}</p><p class="mut" style="font-size:14px">${esc(m.dose)}</p></div>${t ? `<span class="chip ok">Tomada ${esc(ampm(t))}</span>` : '<span class="chip wait">Pendiente</span>'}</button>`;
+    const e = estado(m), tag = next && m.id === next.id && e !== 'atrasada' ? 'sigue' : e;
+    return `<button class="item${e === 'tomada' ? ' done' : ''}" type="button" data-med="${esc(m.id)}"><div style="flex:1"><p style="font-weight:800">${esc(ampm(m.time))} · ${esc(m.name)}</p><p class="mut" style="font-size:14px">${esc(m.dose)}</p></div>${TAG[tag](m)}</button>`;
   }).join('') || '<p class="item mut">Sin medicinas</p>';
   $('hoy').querySelectorAll('[data-med]').forEach(b => b.onclick = () => {
     const id = b.dataset.med;
     if ((S.taken[dayKey(new Date())] || {})[id]) askUndo(id); else markTaken(id);
   });
+  renderRecordar();
   const lb = S.bp.slice().sort((a, b) => b.ts - a.ts)[0], um = $('ultimaMini');
   um.hidden = !lb;
   if (lb) um.innerHTML = `<div class="row"><div><p class="lab">TU ÚLTIMA PRESIÓN</p><p style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px">${lb.sys} / ${lb.dia} <span class="mut" style="font-size:16px;font-weight:600">· pulso ${lb.pulse}</span></p><p class="mut" style="font-size:14px">${esc(fmtDate(lb.ts))}</p></div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>`;
@@ -580,13 +600,13 @@ function editMeds() {
       <label class="field">Hora<input id="mTime" type="time" value="08:00"></label>
     </div>
     <button class="btn" type="button" id="mAdd">Agregar</button><button class="btn alt" type="button" id="mClose">Listo</button>`, sh => {
-    const bind = () => sh.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.meds = S.meds.filter(m => m.id !== b.dataset.del); save(); $('ml').innerHTML = list(); bind(); });
+    const bind = () => sh.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.meds = S.meds.filter(m => m.id !== b.dataset.del); save(); syncRecordatorios(); $('ml').innerHTML = list(); bind(); });
     bind();
     $('mAdd').onclick = () => {
       const name = $('mName').value.trim(), time = $('mTime').value || '08:00';
       if (!name) { toast('Escribe el nombre de la medicina'); return; }
       S.meds.push({ id: uid(), name, dose: $('mDose').value.trim() || '1 pastilla', time });
-      save(); $('ml').innerHTML = list(); bind(); $('mName').value = ''; toast('Medicina agregada');
+      save(); syncRecordatorios(); $('ml').innerHTML = list(); bind(); $('mName').value = ''; toast('Medicina agregada');
     };
     $('mClose').onclick = () => { closeSheet(); renderInicio(); };
   });
@@ -611,6 +631,52 @@ $('respaldo').onclick = () => openSheet(`<h2>Copia de seguridad</h2>
   };
   $('bClose').onclick = closeSheet;
 });
+
+
+// ---------- recordatorios (Supabase) ----------
+const PUSH_URL = 'https://atkogmkezifsvpumbqob.supabase.co/functions/v1/aleyda-suscribir';
+const VAPID_PUB = 'BFOZItCIBEntgdbzpUVdU1q2gVz4U56HwuXMWHcQwe3J-mbg4SzhGnooCzCwnMCwc0IXyCvvfPHFO8b3irlfoO4';
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+function b64u(s) { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function syncRecordatorios() {
+  if (!S.push || !pushOk()) return;
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (!sub) { S.push = false; save(); renderRecordar(); return; }
+    await fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.dev, suscripcion: sub.toJSON(), pastillas: S.meds.map(m => ({ id: m.id, nombre: m.name, hora: m.time })), zona: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
+  } catch (e) { }
+}
+async function activarRecordatorios() {
+  if (!pushOk()) { toast('Instala la app en tu pantalla de inicio para recibir avisos'); return; }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { toast('Para recibir avisos, permite las notificaciones'); renderRecordar(); return; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB) });
+    S.dev = S.dev || (crypto.randomUUID ? crypto.randomUUID() : uid() + uid() + uid());
+    const r = await fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.dev, suscripcion: sub.toJSON(), pastillas: S.meds.map(m => ({ id: m.id, nombre: m.name, hora: m.time })), zona: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
+    if (!r.ok) throw new Error('srv');
+    S.push = true; save(); renderRecordar(); toast('Listo. Te aviso 5 minutos antes de cada pastilla');
+  } catch (e) { toast('No se pudieron activar. Intenta de nuevo'); }
+}
+async function desactivarRecordatorios() {
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) await sub.unsubscribe();
+    await fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.dev, borrar: true }) });
+  } catch (e) { }
+  S.push = false; save(); renderRecordar(); toast('Recordatorios apagados');
+}
+function renderRecordar() {
+  const c = $('recordar'); if (!c) return;
+  const bell = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  if (S.push) c.innerHTML = `<div class="row"><div class="row" style="gap:12px;justify-content:flex-start"><span class="bell on">${bell}</span><div><p style="font-weight:700">Recordatorios activados</p><p class="mut" style="font-size:14px">Te aviso 5 minutos antes de cada pastilla</p></div></div><button class="btn ghost" type="button" id="recOff" style="min-height:44px;padding:0 6px">Apagar</button></div>`;
+  else c.innerHTML = `<div class="row" style="gap:12px;justify-content:flex-start"><span class="bell">${bell}</span><div><p style="font-weight:700">¿Te aviso antes de cada pastilla?</p><p class="mut" style="font-size:14px">Una notificación 5 minutos antes</p></div></div><button class="btn" type="button" id="recOn">Activar recordatorios</button>`;
+  $('recOn') && ($('recOn').onclick = activarRecordatorios);
+  $('recOff') && ($('recOff').onclick = desactivarRecordatorios);
+}
+setInterval(() => { if ($('v-inicio').classList.contains('on') && $('sheetBg').hidden) renderInicio(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('v-inicio').classList.contains('on')) renderInicio(); });
 
 // ---------- PRESIÓN ----------
 function fmtDate(ts) { const d = new Date(ts); return d.toLocaleDateString('es-GT', { day: 'numeric', month: 'short' }) + ' · ' + ampm(hhmm(d)); }
@@ -1068,7 +1134,7 @@ const RECETAS = [
 ];
 
 // arranque
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(() => syncRecordatorios()).catch(() => {});
 show(location.hash.slice(1) || 'inicio');
 const sp = $('splash'); setTimeout(() => { sp.classList.add('bye'); setTimeout(() => sp.remove(), 700); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1100);
 }
