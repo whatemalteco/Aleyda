@@ -1,6 +1,6 @@
 // Aleyda: guarda la app en el teléfono para que abra rápido y sin internet.
-const CACHE = 'aleyda-v1';
-const APP = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'aleyda-v2';
+const APP = ['./', './index.html', './manifest.json', './tulipan-192.png', './tulipan-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
