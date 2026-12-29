@@ -215,6 +215,8 @@ main{padding-top:calc(22px + env(safe-area-inset-top))}
 .hero{background:#fff;color:var(--ink);box-shadow:var(--sh);position:relative;overflow:hidden}.hero .lab{color:var(--rose)}.hero .mut{color:var(--mut)}
 .hero .deco{position:absolute;right:4px;top:8px;width:112px;height:auto;opacity:1;pointer-events:none}
 .big{font-size:46px;letter-spacing:-.03em}
+.medrow{display:flex;align-items:center;gap:16px}.medtul{flex:none;width:78px;height:112px;display:grid;place-items:center}.medtul svg{width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(226,90,140,.22))}
+.hero .big{font-size:clamp(30px,8.8vw,38px);white-space:nowrap}
 .list{border-radius:18px;box-shadow:var(--sh)}.item{border-bottom:0;position:relative;transition:background .2s ease}.item:active{background:#F8F2F5}
 .item+.item::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
 .chip{font-weight:700;font-size:13px;border-radius:10px}.chip.ok{background:#E7F5EC;color:#1F7A41}.chip.wait{background:#FFF1E2;color:#9C560E}
@@ -453,6 +455,7 @@ const ampm = t => { const [h, m] = t.split(':').map(Number); return ((h % 12) ||
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // ---------- datos ----------
+const TULB = '<svg viewBox="12 4 40 58" aria-hidden="true"><path d="M32 36v24" stroke="#5E9E57" stroke-width="3" stroke-linecap="round"/><path d="M32 56c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#78B86C"/><path d="M32 51c7-2 12-7 13-14-7 2-11 7-13 14z" fill="#68AC5D"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#E25A8C"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#F48FB1"/></svg>';
 const DECO = '<svg class="deco" viewBox="0 0 130 110" aria-hidden="true"><g transform="translate(4 30) rotate(-12 32 60) scale(0.95)"><path d="M32 36v26" stroke="#5E9E57" stroke-width="3" stroke-linecap="round"/><path d="M32 58c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#7DBB70"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#F48FB1"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#F9B9CF"/></g><g transform="translate(62 26) rotate(10 32 60) scale(1.0)"><path d="M32 36v26" stroke="#5E9E57" stroke-width="3" stroke-linecap="round"/><path d="M32 58c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#7DBB70"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#E25A8C"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#F48FB1"/></g><g transform="translate(34 6) rotate(0 32 60) scale(1.15)"><path d="M32 36v26" stroke="#5E9E57" stroke-width="3" stroke-linecap="round"/><path d="M32 58c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#7DBB70"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#D23C74"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#EC6F9C"/></g></svg>';
 const KEY = 'mama-salud-v1', FKEY = 'mama-salud-fotos-v1';
 function load(k, def) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? def; } catch (e) { return def; } }
@@ -529,13 +532,13 @@ function renderInicio() {
   const next = meds.find(m => !tk[m.id]);
   const p = $('proxima');
   if (!meds.length) {
-    p.innerHTML = DECO + '<p class="lab">MEDICINAS</p><p>Todavía no hay medicinas. Agrega la primera.</p><button class="btn light" type="button" id="addFirst">Agregar medicina</button>';
+    p.innerHTML = '<p class="lab">MEDICINAS</p><p>Todavía no hay medicinas. Agrega la primera.</p><button class="btn light" type="button" id="addFirst">Agregar medicina</button>';
     $('addFirst').onclick = editMeds;
   } else if (next) {
-    p.innerHTML = DECO + `<p class="lab">PRÓXIMA MEDICINA</p><div><p class="big">${esc(ampm(next.time))}</p><p style="font-size:19px;font-weight:700;margin-top:6px">${esc(next.name)}</p><p class="mut">${esc(next.dose)}</p></div><button class="btn light glow" type="button" id="tomar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ya me la tomé</button>`;
+    p.innerHTML = `<div class="medrow"><div class="medtul">${TULB}</div><div style="display:flex;flex-direction:column;gap:2px"><p class="lab">PRÓXIMA MEDICINA</p><p class="big">${esc(ampm(next.time))}</p><p style="font-size:19px;font-weight:700">${esc(next.name)}</p><p class="mut">${esc(next.dose)}</p></div></div><button class="btn light glow" type="button" id="tomar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ya me la tomé</button>`;
     $('tomar').onclick = () => markTaken(next.id);
   } else {
-    p.innerHTML = DECO + '<p class="lab">MEDICINAS</p><h2>¡Listo, Aleyda! Ya tomaste todas tus medicinas de hoy.</h2><p class="mut">Muy bien hecho.</p>';
+    p.innerHTML = `<div class="medrow"><div class="medtul">${TULB}</div><div style="display:flex;flex-direction:column;gap:4px"><p class="lab">MEDICINAS</p><h2>¡Listo, Aleyda! Ya tomaste todas tus medicinas de hoy.</h2><p class="mut">Muy bien hecho.</p></div></div>`;
   }
   $('hoy').innerHTML = meds.map(m => {
     const t = tk[m.id];
