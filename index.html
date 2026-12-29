@@ -70,12 +70,29 @@ nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:
   <button class="btn glow" type="button" id="tomarFoto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto del aparato</button>
   <button class="btn alt" type="button" id="aMano">Escribir a mano</button>
   <input type="file" id="csv" accept=".csv,text/csv,text/plain" hidden>
-  <div class="card">
-    <div class="row"><h2>Últimas medidas</h2><span class="mut" style="font-size:14px" id="nMedidas"></span></div>
-    <svg id="graf" width="100%" height="170" role="img" aria-label="Gráfica de presión alta y baja"></svg>
-    <div class="row mut" style="justify-content:flex-start;gap:16px;font-size:14px"><span><b style="color:var(--rose)">━</b> Alta</span><span><b style="color:#E8935A">━</b> Baja</span></div>
+  <div class="card chartcard">
+    <div class="row"><h2>Mi presión en el tiempo</h2><span class="mut" style="font-size:14px" id="nMedidas"></span></div>
+    <div class="seg" id="rango" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+    <div class="chartwrap"><svg id="graf" width="100%" height="230" role="img" aria-label="Gráfica de presión alta y baja"></svg><div class="tip" id="tip" hidden></div></div>
+    <div class="legend"><span><i style="background:linear-gradient(90deg,#E2468A,#F27BAA)"></i>Alta</span><span><i style="background:linear-gradient(90deg,#F2A65A,#FFC48A)"></i>Baja</span><span><i class="dash"></i>Promedio</span><span class="mut" style="margin-left:auto">Toca la gráfica</span></div>
   </div>
   <div class="card" id="promedio"></div>
+<style>
+.chartwrap{position:relative;touch-action:pan-y}
+#graf .ln{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:draw 1.4s cubic-bezier(.4,0,.2,1) forwards}
+#graf .ar{opacity:0;animation:fadein 1s .5s ease forwards}#graf .dt{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,.9,.3,1.4) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fadein{to{opacity:1}}
+.tip{position:absolute;top:6px;transform:translateX(-50%);background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(194,40,107,.22);padding:8px 12px;font-size:13px;white-space:nowrap;pointer-events:none;transition:left .15s ease}
+.tip b{font-size:16px;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:700;align-items:center}.legend i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle}.legend i.dash{background:repeating-linear-gradient(90deg,#C2286B 0 4px,transparent 4px 7px)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:linear-gradient(160deg,#FFE6EF,#FFF5F8);border-radius:20px;padding:14px}.stat.b{background:linear-gradient(160deg,#FFEEDF,#FFF8F1)}
+.stat p:nth-child(2){font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:4px}
+.mt{display:grid;gap:10px}.mtrow{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.bar{height:14px;border-radius:7px;background:#FCE4EE;overflow:hidden}.bar span{display:block;height:100%;border-radius:7px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.days{display:flex;gap:8px;align-items:flex-end;height:120px;padding-top:8px}.day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:12px;font-weight:700}
+.day .col{width:100%;max-width:38px;border-radius:12px 12px 6px 6px;background:linear-gradient(180deg,#E2468A,#F9A8C8);height:0;transition:height 1s cubic-bezier(.2,.8,.2,1);box-shadow:0 6px 14px rgba(226,70,138,.25)}
+.day .v{font-variant-numeric:tabular-nums;color:var(--rose)}
+</style>
   <button class="btn alt" type="button" id="resumen">Resumen para el doctor</button>
   <div style="display:flex;flex-direction:column;gap:8px"><h2>Historial</h2><div class="list" id="hist"></div></div>
 </section>
@@ -386,6 +403,16 @@ const S = load(KEY, null) || {
   taken: {}, bp: [], seen: {}, verse: 0, phrase: 0
 };
 let fotos = load(FKEY, {});
+// medidas importadas de OMRON (se agregan una sola vez)
+const SEED = [["2026-12-24T16:09", 131, 75, 72], ["2026-12-25T10:48", 144, 79, 78], ["2026-12-25T11:02", 155, 75, 83], ["2026-12-25T13:39", 135, 80, 70], ["2026-12-25T18:07", 154, 82, 82], ["2026-12-25T18:18", 155, 81, 92], ["2026-12-26T09:46", 143, 77, 70], ["2026-12-26T13:42", 162, 91, 73], ["2026-12-26T13:55", 164, 77, 74], ["2026-12-26T14:31", 172, 83, 68], ["2026-12-26T14:33", 171, 84, 72], ["2026-12-26T14:42", 156, 84, 67], ["2026-12-27T10:10", 140, 79, 60], ["2026-12-27T10:12", 153, 80, 65], ["2026-12-27T18:00", 166, 82, 78], ["2026-12-27T18:02", 165, 79, 79], ["2026-12-27T18:16", 148, 77, 75], ["2026-12-28T08:31", 151, 80, 69], ["2026-12-28T08:33", 160, 83, 67], ["2026-12-28T11:15", 174, 89, 72], ["2026-12-28T11:57", 172, 96, 70], ["2026-12-28T12:00", 178, 102, 71]];
+if (S.seedV !== 1) {
+  for (const [t, sys, dia, pulse] of SEED) {
+    const ts = new Date(t).getTime();
+    if (!S.bp.some(b => Math.abs(b.ts - ts) < 60000 && b.sys === sys && b.dia === dia)) S.bp.push({ id: 'om' + ts, ts, sys, dia, pulse, src: 'omron' });
+  }
+  S.seedV = 1;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('No se pudo guardar en este teléfono'); return false; } }
 function saveFotos() { try { localStorage.setItem(FKEY, JSON.stringify(fotos)); return true; } catch (e) { toast('Ya no hay espacio para más fotos'); return false; } }
 
@@ -516,10 +543,10 @@ function renderPresion() {
     u.innerHTML = `<p class="mut" style="font-size:15px">Última medida · ${esc(fmtDate(l.ts))}</p><div class="row" style="align-items:flex-end;justify-content:flex-start;gap:20px"><div><p class="big" style="color:var(--rose)">${l.sys}</p><p class="mut">Alta</p></div><p style="font-size:34px;color:var(--line)">/</p><div><p class="big" style="color:#D9773A">${l.dia}</p><p class="mut">Baja</p></div><div style="margin-left:auto;text-align:right"><p style="font-size:26px;font-weight:800">${l.pulse}</p><p class="mut">Pulso</p></div></div>`;
   }
   $('nMedidas').textContent = bp.length ? bp.length + (bp.length === 1 ? ' medida' : ' medidas') : '';
-  drawChart();
-  const wk = bp.filter(b => b.ts > Date.now() - 7 * 864e5);
-  const avg = k => Math.round(wk.reduce((s, b) => s + b[k], 0) / wk.length);
-  $('promedio').innerHTML = wk.length ? `<p class="lab">PROMEDIO DE LOS ÚLTIMOS 7 DÍAS</p><div class="row"><p style="font-size:28px;font-weight:800;font-variant-numeric:tabular-nums">${avg('sys')} / ${avg('dia')}</p><p class="mut">Pulso ${avg('pulse')} · ${wk.length} ${wk.length === 1 ? 'medida' : 'medidas'}</p></div>` : '<p class="lab">PROMEDIO DE LOS ÚLTIMOS 7 DÍAS</p><p class="mut">Aparece cuando tengas medidas esta semana.</p>';
+  $('rango').innerHTML = [['7', '7 días'], ['30', '30 días'], ['all', 'Todo']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === rango}" data-r="${k}">${n}</button>`).join('');
+  $('rango').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rango = b.dataset.r; renderPresion(); });
+  drawChart(true);
+  renderResumen();
   $('hist').innerHTML = bp.slice(0, 30).map(b => `<button class="item" type="button" data-bp="${esc(b.id)}"><div style="flex:1"><p style="font-weight:800;font-variant-numeric:tabular-nums">${b.sys} / ${b.dia} <span class="mut" style="font-weight:600">· pulso ${b.pulse}</span></p><p class="mut" style="font-size:14px">${esc(fmtDate(b.ts))}</p></div></button>`).join('') || '<p class="item mut" style="cursor:default">Aquí verás tus medidas.</p>';
   $('hist').querySelectorAll('[data-bp]').forEach(el => el.onclick = () => {
     const b = S.bp.find(x => x.id === el.dataset.bp);
@@ -529,26 +556,116 @@ function renderPresion() {
     });
   });
 }
-function drawChart() {
-  const svg = $('graf'), W = svg.clientWidth || 320, H = 170;
-  const pts = S.bp.slice().sort((a, b) => a.ts - b.ts).slice(-14);
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  if (pts.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">La gráfica aparece desde la segunda medida</text>`; return; }
-  const all = pts.flatMap(p => [p.sys, p.dia]), lo = Math.min(...all) - 10, hi = Math.max(...all) + 10;
-  const L = 34, R = 12, T = 12, B = 24;
-  const X = i => L + i * (W - L - R) / (pts.length - 1), Y = v => T + (hi - v) * (H - T - B) / (hi - lo);
-  const path = k => pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[k]).toFixed(1)).join(' ');
-  const area = k => path(k) + ` L${X(pts.length - 1).toFixed(1)} ${H - B} L${L} ${H - B} Z`;
-  const ticks = [lo + 10, Math.round((lo + hi) / 2), hi - 10].map(Math.round);
-  svg.innerHTML = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0457F" stop-opacity=".25"/><stop offset="1" stop-color="#E0457F" stop-opacity="0"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8935A" stop-opacity=".22"/><stop offset="1" stop-color="#E8935A" stop-opacity="0"/></linearGradient></defs>`
-    + ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="currentColor" opacity=".08"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".55">${t}</text>`).join('')
-    + `<path d="${area('sys')}" fill="url(#ga)"/><path d="${path('sys')}" fill="none" stroke="#E0457F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`
-    + `<path d="${area('dia')}" fill="url(#gb)"/><path d="${path('dia')}" fill="none" stroke="#E8935A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`
-    + pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.sys)}" r="3.5" fill="#E0457F"/><circle cx="${X(i)}" cy="${Y(p.dia)}" r="3.5" fill="#E8935A"/>`).join('')
-    + `<text x="${L}" y="${H - 6}" font-size="12" fill="currentColor" opacity=".55">${esc(new Date(pts[0].ts).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' }))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="12" fill="currentColor" opacity=".55">${esc(new Date(pts[pts.length - 1].ts).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' }))}</text>`;
+let rango = '7';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function enRango() {
+  const all = S.bp.slice().sort((a, b) => a.ts - b.ts);
+  if (rango === 'all' || !all.length) return all;
+  const lim = Date.now() - (+rango) * 864e5;
+  return all.filter(b => b.ts >= lim);
 }
-const chartObs = new ResizeObserver(() => { if ($('v-presion').classList.contains('on')) drawChart(); });
+const dayLbl = ts => new Date(ts).toLocaleDateString('es-GT', { weekday: 'short', day: 'numeric' }).replace('.', '');
+function smooth(P) { // curva monótona: suave y sin vueltas raras
+  const n = P.length;
+  if (n < 3) return P.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const dx = [], m = [], t = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = Math.max(0.01, P[i + 1][0] - P[i][0]); m[i] = (P[i + 1][1] - P[i][1]) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+  let d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i] / 3;
+    d += ` C${(P[i][0] + h).toFixed(1)} ${(P[i][1] + t[i] * h).toFixed(1)} ${(P[i + 1][0] - h).toFixed(1)} ${(P[i + 1][1] - t[i + 1] * h).toFixed(1)} ${P[i + 1][0].toFixed(1)} ${P[i + 1][1].toFixed(1)}`;
+  }
+  return d;
+}
+let chartPts = [];
+function drawChart(anim) {
+  const svg = $('graf'), W = svg.clientWidth || 320, H = 230, tip = $('tip');
+  tip.hidden = true;
+  const pts = enRango();
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  if (pts.length < 2) { chartPts = []; svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">${pts.length ? 'La gráfica aparece desde la segunda medida' : 'No hay medidas en estos días'}</text>`; return; }
+  const all = pts.flatMap(p => [p.sys, p.dia]), lo = Math.floor((Math.min(...all) - 8) / 10) * 10, hi = Math.ceil((Math.max(...all) + 8) / 10) * 10;
+  const L = 36, R = 14, T = 16, B = 30, t0 = pts[0].ts, t1 = pts[pts.length - 1].ts, span = Math.max(1, t1 - t0);
+  const X = ts => L + (ts - t0) / span * (W - L - R), Y = v => T + (hi - v) * (H - T - B) / (hi - lo);
+  const sysP = pts.map(p => [X(p.ts), Y(p.sys)]), diaP = pts.map(p => [X(p.ts), Y(p.dia)]);
+  chartPts = pts.map((p, i) => ({ p, x: sysP[i][0] }));
+  const avgS = Math.round(pts.reduce((s, p) => s + p.sys, 0) / pts.length), avgD = Math.round(pts.reduce((s, p) => s + p.dia, 0) / pts.length);
+  // franjas por día
+  const days = []; let d0 = new Date(t0); d0.setHours(0, 0, 0, 0);
+  for (let d = d0.getTime(); d <= t1; d += 864e5) days.push(d);
+  const bands = days.map((d, i) => { const a = Math.max(L, X(d)), b = Math.min(W - R, X(d + 864e5)); if (b - a < 2) return ''; return `${i % 2 ? '' : `<rect x="${a}" y="${T - 6}" width="${b - a}" height="${H - T - B + 6}" rx="10" fill="#FFE3EE" opacity=".55"/>`}${b - a > 34 ? `<text x="${(a + b) / 2}" y="${H - 10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7A5A6B">${esc(dayLbl(d + 43200000))}</text>` : ''}`; }).join('');
+  const ticks = []; for (let v = lo; v <= hi; v += (hi - lo > 80 ? 20 : 10)) ticks.push(v);
+  const ps = smooth(sysP), pd = smooth(diaP);
+  const area = (path, P) => path + ` L${P[P.length - 1][0].toFixed(1)} ${H - B} L${P[0][0].toFixed(1)} ${H - B} Z`;
+  const an = anim && !reduced;
+  svg.innerHTML = `<defs>
+    <linearGradient id="gs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F27BAA"/><stop offset="1" stop-color="#C2286B"/></linearGradient>
+    <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFC48A"/><stop offset="1" stop-color="#E8873A"/></linearGradient>
+    <linearGradient id="as" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2468A" stop-opacity=".30"/><stop offset="1" stop-color="#E2468A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="ad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2A65A" stop-opacity=".28"/><stop offset="1" stop-color="#F2A65A" stop-opacity="0"/></linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
+    + bands
+    + ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#C2286B" opacity=".07"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="11.5" fill="#7A5A6B">${t}</text>`).join('')
+    + `<path class="${an ? 'ar' : ''}" d="${area(ps, sysP)}" fill="url(#as)"/><path class="${an ? 'ar' : ''}" d="${area(pd, diaP)}" fill="url(#ad)"/>`
+    + `<path class="${an ? 'ln' : ''}" d="${ps}" fill="none" stroke="url(#gs)" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)"/>`
+    + `<path class="${an ? 'ln' : ''}" d="${pd}" fill="none" stroke="url(#gd)" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)"/>`
+    + pts.map((p, i) => `<circle class="${an ? 'dt' : ''}" style="animation-delay:${(0.4 + i * 0.9 / pts.length).toFixed(2)}s" cx="${sysP[i][0]}" cy="${sysP[i][1]}" r="4" fill="#fff" stroke="#E2468A" stroke-width="2.5"/><circle class="${an ? 'dt' : ''}" style="animation-delay:${(0.4 + i * 0.9 / pts.length).toFixed(2)}s" cx="${diaP[i][0]}" cy="${diaP[i][1]}" r="4" fill="#fff" stroke="#F2A65A" stroke-width="2.5"/>`).join('')
+    + `<line x1="${L}" x2="${W - R}" y1="${Y(avgS)}" y2="${Y(avgS)}" stroke="#C2286B" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/><rect x="${L + 4}" y="${Y(avgS) - 19}" width="62" height="17" rx="8.5" fill="#fff" opacity=".92"/><text x="${L + 35}" y="${Y(avgS) - 7}" text-anchor="middle" font-size="11" font-weight="800" fill="#C2286B">prom. ${avgS}</text>`
+    + `<line x1="${L}" x2="${W - R}" y1="${Y(avgD)}" y2="${Y(avgD)}" stroke="#D9773A" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/><rect x="${L + 4}" y="${Y(avgD) + 3}" width="58" height="17" rx="8.5" fill="#fff" opacity=".92"/><text x="${L + 33}" y="${Y(avgD) + 15}" text-anchor="middle" font-size="11" font-weight="800" fill="#B5621F">prom. ${avgD}</text>`
+    + `<g id="cross" opacity="0"><line id="cl" y1="${T - 4}" y2="${H - B}" stroke="#C2286B" stroke-width="1.5" opacity=".35"/><circle id="cs" r="7" fill="#E2468A" stroke="#fff" stroke-width="3"/><circle id="cd" r="7" fill="#F2A65A" stroke="#fff" stroke-width="3"/></g>`;
+  if (an) svg.querySelectorAll('.ln').forEach(p => p.style.setProperty('--l', Math.ceil(p.getTotalLength())));
+  drawChart.Y = Y;
+}
+function chartTouch(e) {
+  if (!chartPts.length) return;
+  const svg = $('graf'), r = svg.getBoundingClientRect(), x = e.clientX - r.left;
+  let best = chartPts[0]; for (const c of chartPts) if (Math.abs(c.x - x) < Math.abs(best.x - x)) best = c;
+  const Y = drawChart.Y, p = best.p, g = $('cross');
+  g.setAttribute('opacity', '1'); $('cl').setAttribute('x1', best.x); $('cl').setAttribute('x2', best.x);
+  $('cs').setAttribute('cx', best.x); $('cs').setAttribute('cy', Y(p.sys)); $('cd').setAttribute('cx', best.x); $('cd').setAttribute('cy', Y(p.dia));
+  const tip = $('tip'); tip.hidden = false;
+  tip.innerHTML = `<span class="mut">${esc(fmtDate(p.ts))}</span><br><b style="color:#C2286B">${p.sys}</b> / <b style="color:#D9773A">${p.dia}</b> · pulso ${p.pulse}`;
+  const w = tip.offsetWidth; tip.style.left = Math.min(r.width - w / 2 - 4, Math.max(w / 2 + 4, best.x)) + 'px';
+}
+$('graf').addEventListener('pointerdown', chartTouch);
+$('graf').addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) chartTouch(e); });
+const chartObs = new ResizeObserver(() => { if ($('v-presion').classList.contains('on')) drawChart(false); });
 chartObs.observe($('graf'));
+
+function countUp(root) {
+  root.querySelectorAll('[data-n]').forEach(el => {
+    const to = +el.dataset.n; if (reduced) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 900;
+    const f = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e); if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
+}
+function renderResumen() {
+  const pts = enRango(), box = $('promedio');
+  if (!pts.length) { box.innerHTML = '<p class="lab">RESUMEN</p><p class="mut">Aparece cuando tengas medidas en estos días.</p>'; return; }
+  const avg = (a, k) => Math.round(a.reduce((s, b) => s + b[k], 0) / a.length);
+  const N = v => `<span data-n="${v}">${v}</span>`;
+  const max = pts.reduce((a, b) => b.sys > a.sys ? b : a), min = pts.reduce((a, b) => b.sys < a.sys ? b : a);
+  const fecha = ts => new Date(ts).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' });
+  const man = pts.filter(p => new Date(p.ts).getHours() < 12), tar = pts.filter(p => new Date(p.ts).getHours() >= 12);
+  const byDay = {}; pts.forEach(p => { const d = new Date(p.ts); d.setHours(12, 0, 0, 0); (byDay[d.getTime()] = byDay[d.getTime()] || []).push(p); });
+  const dayKeys = Object.keys(byDay).map(Number).sort((a, b) => a - b).slice(-7);
+  const dAvg = dayKeys.map(k => avg(byDay[k], 'sys')), dMax = Math.max(...dAvg), dMin = Math.min(...dAvg) - 15;
+  const mv = [man, tar].filter(a => a.length).map(a => avg(a, 'sys')), scale = Math.max(...mv), base = Math.min(...mv) - 25;
+  const mt = (lbl, a, grad) => a.length ? `<div class="mtrow"><span>${lbl}</span><div class="bar"><span data-w="${(30 + (avg(a, 'sys') - base) / Math.max(1, scale - base) * 70).toFixed(0)}" style="background:${grad}"></span></div><span style="text-align:right;font-variant-numeric:tabular-nums">${avg(a, 'sys')}/${avg(a, 'dia')}</span></div>` : '';
+  box.innerHTML = `<div class="row"><p class="lab">RESUMEN</p><p class="mut" style="font-size:13px">${esc(fecha(pts[0].ts))} – ${esc(fecha(pts[pts.length - 1].ts))} · ${pts.length} medidas</p></div>
+    <div><p class="mut" style="font-size:14px;font-weight:700">Tu promedio</p><p style="font-size:40px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums"><span style="color:#C2286B">${N(avg(pts, 'sys'))}</span> / <span style="color:#D9773A">${N(avg(pts, 'dia'))}</span> <span class="mut" style="font-size:16px;font-weight:700">pulso ${N(avg(pts, 'pulse'))}</span></p></div>
+    <div class="stats"><div class="stat"><p class="lab">LA MÁS ALTA</p><p>${max.sys} / ${max.dia}</p><p class="mut" style="font-size:13px">${esc(fmtDate(max.ts))}</p></div><div class="stat b"><p class="lab" style="color:#B5621F">LA MÁS BAJA</p><p>${min.sys} / ${min.dia}</p><p class="mut" style="font-size:13px">${esc(fmtDate(min.ts))}</p></div></div>
+    ${man.length && tar.length ? `<div class="mt"><p class="mut" style="font-size:14px;font-weight:700">Mañana y tarde (promedio)</p>${mt('Mañana', man, 'linear-gradient(90deg,#FFC48A,#E8873A)')}${mt('Tarde', tar, 'linear-gradient(90deg,#F27BAA,#C2286B)')}</div>` : ''}
+    ${dayKeys.length > 1 ? `<div><p class="mut" style="font-size:14px;font-weight:700">Alta promedio por día</p><div class="days">${dayKeys.map((k, i) => `<div class="day"><span class="v">${dAvg[i]}</span><div class="col" data-h="${(18 + (dAvg[i] - dMin) / Math.max(1, dMax - dMin) * 82).toFixed(0)}"></div><span class="mut">${esc(dayLbl(k))}</span></div>`).join('')}</div></div>` : ''}`;
+  countUp(box);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    box.querySelectorAll('[data-w]').forEach(el => el.style.width = el.dataset.w + '%');
+    box.querySelectorAll('[data-h]').forEach(el => el.style.height = el.dataset.h + '%');
+  }));
+}
 
 function confirmReading(vals, thumb, readOk) {
   const now = new Date(), localNow = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + 'T' + hhmm(now);
