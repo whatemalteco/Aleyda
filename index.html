@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aleyda</title>
+<meta name="theme-color" content="#FFE3EE">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFF1F6;--card:#FFFFFF;--ink:#3A1F2D;--mut:#7A5A6B;--rose:#C2286B;--on:#FFFFFF;--soft:#FFE1EC;--line:#F8DCE7;--ok:#2F7A4B;--warn:#9A5A12;--sh:0 8px 26px rgba(194,40,107,.10),0 1px 3px rgba(194,40,107,.06)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(180deg,#FFE3EE 0,#FFF2F7 360px,#FFF6F2 100%) fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}.script{font-family:"Dancing Script",cursive;font-weight:700;color:var(--rose)}h1{font-size:28px;line-height:1.15;font-weight:800}h2{font-size:19px;line-height:1.25;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{font-size:16px}
+button:focus-visible,a:focus-visible,label:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.btn{min-height:52px;border:0;border-radius:18px;background:linear-gradient(135deg,#D93A80,#C2286B);color:var(--on);font-weight:800;font-size:17px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .2s ease,box-shadow .3s ease}
+.btn:active{transform:scale(.98)}.btn.light{background:#fff;color:#C2286B}.btn.alt{background:var(--card);color:var(--rose);border:2px solid var(--soft)}.btn.ghost{background:transparent;color:var(--rose);min-height:44px}
+.glow{animation:glow 7s ease-in-out infinite}@keyframes glow{0%,82%,100%{box-shadow:0 6px 16px rgba(177,47,106,.22)}91%{box-shadow:0 6px 30px rgba(240,120,170,.7)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:10px max(18px,calc((100% - 560px) / 2 + 16px));background:rgba(255,236,244,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(240,180,205,.35)}
+.top .b{display:flex;align-items:center;gap:8px}.top svg{width:30px;height:30px}.top .script{font-size:28px;line-height:1}
+#splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(160deg,#FFD3E4,#FFE9F0 55%,#FFE3D6);transition:opacity .6s ease}#splash.bye{opacity:0;pointer-events:none}#splash svg{width:84px;height:84px;animation:pop .9s cubic-bezier(.2,.9,.3,1.3)}#splash .script{font-size:60px}#splash p{color:var(--mut);font-weight:700}@keyframes pop{from{transform:scale(.5) rotate(-30deg);opacity:0}}
+main{max-width:560px;margin:0 auto;padding:20px 16px 120px}
+.view{display:none;flex-direction:column;gap:18px;animation:fade .35s ease}.view.on{display:flex}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.card{background:var(--card);border-radius:26px;padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+.hero{background:linear-gradient(135deg,#E2468A 0%,#F27BAA 55%,#FFB39A 100%);color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(226,70,138,.30)}.hero .lab,.hero .mut{color:rgba(255,255,255,.92)}.hero .deco{position:absolute;right:-18px;top:-18px;width:120px;height:120px;opacity:.35}.hero>*{position:relative}
+.lab{font-size:13px;font-weight:800;color:var(--rose);letter-spacing:.02em}.mut{color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.list{background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer}.item:last-child{border-bottom:0}
+.chip{font-size:14px;font-weight:800;padding:4px 10px;border-radius:12px;white-space:nowrap}.chip.ok{color:var(--ok);background:light-dark(#E3F4EA,#1F3A2A)}.chip.wait{color:var(--warn);background:light-dark(#FCEFDD,#3E2E17)}
+.tile:nth-child(2){background:linear-gradient(160deg,#FFE4D8,#FFF3EC)}.tile:nth-child(3){background:linear-gradient(160deg,#F1E2FF,#FBF3FF)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:linear-gradient(160deg,#FFE1EC,#FFF0F5);box-shadow:var(--sh);border:0;border-radius:20px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;font-size:14px;text-align:center;cursor:pointer;min-height:96px;justify-content:center;color:var(--ink)}
+.tile svg{width:28px;height:28px;stroke:var(--rose)}
+.big{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+nav{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),536px);bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;box-shadow:0 10px 30px rgba(194,40,107,.18);display:flex;justify-content:center;padding:6px;z-index:5}
+nav div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:560px}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;text-decoration:none;color:var(--mut);font-size:13px;font-weight:700;min-height:52px;justify-content:center;border-radius:14px}
+nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:24px;stroke:currentColor}nav a.on{color:var(--rose);background:var(--soft);border-radius:22px}nav a.on span{font-weight:800}
+</style>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#F7A1C4"><circle cx="20" cy="10" r="7"/><circle cx="29.5" cy="17" r="7"/><circle cx="26" cy="28" r="7"/><circle cx="14" cy="28" r="7"/><circle cx="10.5" cy="17" r="7"/></g><circle cx="20" cy="20" r="5" fill="#FFD36E"/></svg><span class="script">Aleyda</span><p>Tu salud, con cariño</p></div>
+<header class="top"><div class="b"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#F7A1C4"><circle cx="20" cy="10" r="7"/><circle cx="29.5" cy="17" r="7"/><circle cx="26" cy="28" r="7"/><circle cx="14" cy="28" r="7"/><circle cx="10.5" cy="17" r="7"/></g><circle cx="20" cy="20" r="5" fill="#FFD36E"/></svg><span class="script">Aleyda</span></div><span class="mut" id="topDate" style="font-size:14px;font-weight:700"></span></header>
+<main>
+<section class="view on" id="v-inicio" aria-label="Inicio">
+  <div>
+    <h1 id="saludo">Hola</h1>
+    <p class="mut" id="fecha"></p>
+  </div>
+  <div class="card hero" id="proxima"></div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div class="row"><h2>Medicinas de hoy</h2><button class="btn ghost" id="editMeds" type="button">Editar</button></div>
+    <div class="list" id="hoy"></div>
+  </div>
+  <button class="card" type="button" id="ultimaMini" data-go="presion" hidden style="border:0;text-align:left;cursor:pointer;font:inherit;color:inherit"></button>
+  <div class="card" id="pausa" style="background:linear-gradient(150deg,#F3E4FF,#FFE6EF)">
+    <p class="lab">UN MOMENTO PARA TI</p>
+    <p id="pausaTxt" style="font-size:17px;font-weight:700"></p>
+    <button class="btn alt" type="button" data-go="calma">Tómate 5 minutos</button>
+  </div>
+  <button class="btn ghost" type="button" id="respaldo">Copia de seguridad de mis datos</button>
+</section>
+
+<section class="view" id="v-presion" aria-label="Mi presión">
+  <h1>Mi presión</h1>
+  <div class="card" id="ultima"></div>
+  <button class="btn glow" type="button" id="tomarFoto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto del aparato</button>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <button class="btn alt" type="button" id="aMano">Escribir a mano</button>
+    <label class="btn alt" for="csv" tabindex="0">Importar de OMRON</label>
+  </div>
+  <input type="file" id="csv" accept=".csv,text/csv,text/plain" hidden>
+  <div class="card">
+    <div class="row"><h2>Últimas medidas</h2><span class="mut" style="font-size:14px" id="nMedidas"></span></div>
+    <svg id="graf" width="100%" height="170" role="img" aria-label="Gráfica de presión alta y baja"></svg>
+    <div class="row mut" style="justify-content:flex-start;gap:16px;font-size:14px"><span><b style="color:var(--rose)">━</b> Alta</span><span><b style="color:#E8935A">━</b> Baja</span></div>
+  </div>
+  <div class="card" id="promedio"></div>
+  <button class="btn alt" type="button" id="resumen">Resumen para el doctor</button>
+  <div style="display:flex;flex-direction:column;gap:8px"><h2>Historial</h2><div class="list" id="hist"></div></div>
+</section>
+
+<section class="view" id="v-comidas" aria-label="Comidas">
+  <div><h1>¿Qué como hoy?</h1><p class="mut">Comida chapina, baja en sal y económica</p></div>
+  <div class="seg" id="cats" role="tablist"></div>
+  <div class="card food" id="plato"></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <button class="btn glow" type="button" id="otra"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Otra idea</button>
+    <label class="btn alt" for="fotoPlato" tabindex="0">Poner foto</label>
+  </div>
+  <input type="file" id="fotoPlato" accept="image/*" hidden>
+  <div class="card" id="evitar" hidden></div>
+  <div style="display:flex;flex-direction:column;gap:8px"><h2 id="todasT">Todas las ideas</h2><div class="list" id="todas"></div></div>
+</section>
+<style>
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:rgba(255,214,230,.7);padding:5px;border-radius:18px}
+.seg button{border:0;background:transparent;border-radius:14px;min-height:44px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink);transition:background .25s ease}
+.seg button[aria-selected=true]{background:var(--card);color:var(--rose);font-weight:800;box-shadow:var(--sh)}
+.food{padding:0;overflow:hidden;gap:0;position:relative}.credit{position:absolute;right:10px;top:10px;font-size:12px;font-weight:700;color:#fff;background:rgba(60,10,35,.45);padding:3px 8px;border-radius:10px;text-decoration:none}.pic{aspect-ratio:16/9;max-height:260px;width:100%;display:block;object-fit:cover;background:var(--soft)}
+.food .in{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:14px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--soft);color:var(--ink)}
+.ing{margin:0;padding:0;list-style:none;display:grid;gap:4px}.ing li{display:flex;gap:10px;align-items:baseline}.ing li::before{content:"";width:7px;height:7px;border-radius:4px;background:var(--rose);flex:none;transform:translateY(-2px)}
+.tip{background:light-dark(#FFF0E6,#3A2620);border-radius:14px;padding:12px 14px;font-size:15px}
+.mini{width:52px;height:52px;border-radius:14px;flex:none;overflow:hidden;background:var(--soft)}.mini img,.mini svg{width:100%;height:100%;object-fit:cover;display:block}
+</style>
+
+<section class="view" id="v-calma" aria-label="Calma">
+  <h1>Un momento de calma, <span class="script" style="font-size:34px">Aleyda</span></h1>
+  <div class="card" style="background:linear-gradient(150deg,#FFDDEA,#F3E4FF);box-shadow:var(--sh)">
+    <p class="lab">VERSÍCULO DEL DÍA</p>
+    <p id="verso" style="font-size:20px;line-height:1.45;font-weight:700"></p>
+    <div class="row"><p class="mut" id="cita" style="font-size:15px"></p><button class="btn ghost" type="button" id="otroVerso">Otro</button></div>
+  </div>
+  <div class="card breathe">
+    <h2>Respira conmigo</h2>
+    <div class="circle-wrap"><div class="circle" id="circ"></div><p id="breTxt">Respira</p></div>
+    <p class="mut" id="breTime" style="text-align:center;font-variant-numeric:tabular-nums"></p>
+    <div class="seg" id="mins" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+    <button class="btn glow" type="button" id="breBtn">Empezar</button>
+  </div>
+  <div class="card">
+    <p class="lab">PARA HOY</p>
+    <p id="frase" style="font-size:18px;font-weight:700"></p>
+    <button class="btn ghost" type="button" id="otraFrase" style="align-self:flex-start;padding:0">Otra frase</button>
+  </div>
+</section>
+<style>
+.circle-wrap{position:relative;height:230px;display:grid;place-items:center}
+.circle{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 35% 30%,light-dark(#FFD3E3,#7A3A55),var(--rose));transform:scale(.55);transition:transform 4s ease-in-out;box-shadow:0 0 60px light-dark(rgba(240,120,170,.45),rgba(240,120,170,.25))}
+.circle-wrap p{position:absolute;font-weight:800;font-size:20px;color:#fff;text-shadow:0 1px 6px rgba(80,10,40,.35)}
+</style>
+</main>
+
+<nav aria-label="Secciones"><div>
+  <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
+  <a href="#presion" data-tab="presion"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-4 4 8 2-4h6"/></svg><span>Presión</span></a>
+  <a href="#comidas" data-tab="comidas"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M12 7V3"/></svg><span>Comidas</span></a>
+  <a href="#calma" data-tab="calma"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14z"/><path d="M5 19l7-7"/></svg><span>Calma</span></a>
+</div></nav>
+
+<div id="sheetBg" class="sheet-bg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="cam" class="cam" hidden>
+  <video id="vid" playsinline muted></video>
+  <div class="frame" id="frame"><span>Pon la pantalla del aparato dentro del recuadro</span></div>
+  <div class="camBar" id="camBar">
+    <button class="btn alt" type="button" id="camCancel">Cancelar</button>
+    <button class="btn" type="button" id="camShot">Tomar foto</button>
+  </div>
+  <div class="camMsg" id="camMsg" hidden>
+    <p style="font-weight:800;font-size:18px">Aquí no se puede abrir la cámara en vivo</p>
+    <p>Usa la cámara del teléfono: toma la foto de frente a la pantalla del aparato.</p>
+    <label class="btn" for="foto" tabindex="0">Abrir la cámara del teléfono</label>
+    <button class="btn alt" type="button" id="camCancel2">Cancelar</button>
+  </div>
+</div>
+<input type="file" id="foto" accept="image/*" capture="environment" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<style>
+.sheet-bg{position:fixed;inset:0;background:rgba(40,10,25,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;opacity:0;transition:opacity .3s ease}
+.sheet-bg.open{opacity:1}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;transform:translateY(40px);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.sheet-bg.open .sheet{transform:none}
+.field{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px}
+.field input,.field textarea,.field select{min-height:50px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.nums input{font-size:26px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.cam{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame{position:absolute;left:50%;transform:translateX(-50%);width:min(80%,440px);top:22%;aspect-ratio:1.25;border:4px solid #F48FB9;border-radius:22px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+.frame span{position:absolute;top:-44px;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:16px}
+.camBar{position:absolute;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.camMsg{position:absolute;inset:auto 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:700;opacity:0;pointer-events:none;transition:all .3s ease;z-index:40;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+
+<script>
+// Lector de pantalla OMRON (dígitos de 7 segmentos).
+// Entrada: imagen en gris (Uint8Array), ancho y alto, ya recortada con el recuadro guía.
+// Salida: { sys, dia, pulse, ok } o { ok:false, why }.
+(function (root) {
+  function resize(g, w, h, W) {
+    const s = W / w, H = Math.round(h * s), o = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      // promedio de caja
+      const x0 = Math.floor(x / s), x1 = Math.max(x0 + 1, Math.floor((x + 1) / s));
+      const y0 = Math.floor(y / s), y1 = Math.max(y0 + 1, Math.floor((y + 1) / s));
+      let t = 0, n = 0;
+      for (let yy = y0; yy < y1 && yy < h; yy++) for (let xx = x0; xx < x1 && xx < w; xx++) { t += g[yy * w + xx]; n++; }
+      o[y * W + x] = n ? t / n : 0;
+    }
+    return { g: o, w: W, h: H };
+  }
+
+  function otsu(g) {
+    const hist = new Array(256).fill(0);
+    for (const v of g) hist[v]++;
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let sB = 0, wB = 0, best = 0, th = 128;
+    for (let t = 0; t < 256; t++) {
+      wB += hist[t]; if (!wB) continue;
+      const wF = g.length - wB; if (!wF) break;
+      sB += t * hist[t];
+      const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) ** 2;
+      if (v > best) { best = v; th = t; }
+    }
+    return th;
+  }
+
+  // Busca la pantalla gris (el componente claro más grande).
+  function findLCD(g, w, h) {
+    const th = otsu(g), lab = new Int32Array(w * h).fill(-1);
+    let bestN = 0, box = null;
+    const st = [];
+    for (let i = 0; i < w * h; i++) {
+      if (g[i] <= th || lab[i] >= 0) continue;
+      let n = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+      st.push(i); lab[i] = i;
+      while (st.length) {
+        const p = st.pop(), x = p % w, y = (p / w) | 0; n++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        for (const q of [p - 1, p + 1, p - w, p + w]) {
+          if (q < 0 || q >= w * h) continue;
+          if ((q === p - 1 && x === 0) || (q === p + 1 && x === w - 1)) continue;
+          if (g[q] > th && lab[q] < 0) { lab[q] = i; st.push(q); }
+        }
+      }
+      if (n > bestN) { bestN = n; box = { x0, x1, y0, y1 }; }
+    }
+    if (!box) return null;
+    const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
+    if (bw < w * 0.4 || bh < h * 0.4) return null; // no parece la pantalla
+    return box;
+  }
+
+  // Mapa de "tinta": oscuro respecto al promedio local (aguanta reflejos y sombras).
+  function inkMap(g, w, h, k) {
+    const I = new Float64Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y++) { let r = 0; for (let x = 0; x < w; x++) { r += g[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + r; } }
+    const R = Math.max(8, Math.round(w / 6)), q = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const xa = Math.max(0, x - R), xb = Math.min(w, x + R + 1), ya = Math.max(0, y - R), yb = Math.min(h, y + R + 1);
+      const m = (I[yb * (w + 1) + xb] - I[ya * (w + 1) + xb] - I[yb * (w + 1) + xa] + I[ya * (w + 1) + xa]) / ((xb - xa) * (yb - ya));
+      q[y * w + x] = Math.max(0, Math.min(255, Math.round(g[y * w + x] / Math.max(1, m) * 160)));
+    }
+    // umbral con Otsu sobre la zona de los números
+    const zx0 = Math.round(w * 0.22), zx1 = Math.round(w * 0.76), zone = [];
+    for (let y = 0; y < h; y++) for (let x = zx0; x < zx1; x++) zone.push(q[y * w + x]);
+    const th = Math.min(otsu(zone), 140) * (k || 1);
+    const ink = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) ink[i] = q[i] < th ? 1 : 0;
+    return ink;
+  }
+
+  function runs(arr, min, gapMerge) {
+    const out = []; let s = -1;
+    for (let i = 0; i <= arr.length; i++) {
+      const on = i < arr.length && arr[i] >= min;
+      if (on && s < 0) s = i;
+      if (!on && s >= 0) { out.push([s, i - 1]); s = -1; }
+    }
+    const m = [];
+    for (const r of out) { if (m.length && r[0] - m[m.length - 1][1] - 1 <= gapMerge) m[m.length - 1][1] = r[1]; else m.push(r.slice()); }
+    return m;
+  }
+
+  const SEG = { // a b c d e f g
+    '1111110': 0, '0110000': 1, '1101101': 2, '1111001': 3, '0110011': 4, '1011011': 5,
+    '1011111': 6, '0011111': 6, '1110000': 7, '1110010': 7, '1111111': 8, '1111011': 9, '1110011': 9
+  };
+
+  function decodeDigit(ink, w, x0, x1, y0, y1) {
+    const dw = x1 - x0 + 1, dh = y1 - y0 + 1;
+    const frac = (fx0, fx1, fy0, fy1) => {
+      const a = Math.round(x0 + fx0 * dw), b = Math.round(x0 + fx1 * dw), c = Math.round(y0 + fy0 * dh), d = Math.round(y0 + fy1 * dh);
+      let n = 0, t = 0;
+      for (let y = c; y <= d; y++) for (let x = a; x <= b; x++) { t++; n += ink[y * w + x]; }
+      return t ? n / t : 0;
+    };
+    // banda horizontal: busca la fila más oscura dentro de la zona (tolera pequeñas desviaciones)
+    const hband = (fy0, fy1) => { let best = 0; for (let f = fy0; f <= fy1 + 1e-9; f += 0.02) best = Math.max(best, frac(0.3, 0.7, f, f + 0.06)); return best; };
+    const vband = (fx0, fx1, fy0, fy1) => { let best = 0; for (let f = fx0; f <= fx1 + 1e-9; f += 0.03) best = Math.max(best, frac(f, f + 0.12, fy0, fy1)); return best; };
+    const s = [
+      hband(0.0, 0.1), vband(0.78, 0.88, 0.15, 0.4), vband(0.78, 0.88, 0.6, 0.85), hband(0.84, 0.94),
+      vband(0.0, 0.1, 0.6, 0.85), vband(0.0, 0.1, 0.15, 0.4), hband(0.44, 0.5)
+    ];
+    const key = s.map(v => (v > 0.45 ? 1 : 0)).join('');
+    return { d: key in SEG ? SEG[key] : null, key, s };
+  }
+
+  function readRows(ink, w, h) {
+    const zx0 = Math.round(w * 0.22), zx1 = Math.round(w * 0.76);
+    const rx0 = Math.round(w * 0.3), rx1 = Math.round(w * 0.62);
+    const rp = new Array(h).fill(0);
+    for (let y = 0; y < h; y++) {
+      let full = 0; for (let x = 0; x < w; x++) full += ink[y * w + x];
+      if (full > w * 0.45) continue; // borde negro del aparato (foto inclinada)
+      for (let x = rx0; x < rx1; x++) rp[y] += ink[y * w + x];
+    }
+    const minRow = Math.max(2, (rx1 - rx0) * 0.03);
+    let bands = runs(rp, minRow, Math.round(h * 0.015)).filter(b => b[1] - b[0] > h * 0.09);
+    if (bands.length < 3) return { ok: false, why: 'filas' };
+    bands = bands.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0])).slice(0, 3).sort((a, b) => a[0] - b[0]);
+    const vals = [];
+    for (const [y0, y1] of bands) {
+      const bh = y1 - y0 + 1;
+      const cp = new Array(w).fill(0);
+      for (let x = zx0; x < zx1; x++) for (let y = y0; y <= y1; y++) cp[x] += ink[y * w + x];
+      const cols = runs(cp, Math.max(1, bh * 0.08), Math.round(bh * 0.07)).map(([a, b]) => [a, b]);
+      const digits = [];
+      for (const [a, b] of cols) {
+        // extensión vertical de esta columna de tinta
+        let top = y1, bot = y0;
+        for (let y = y0; y <= y1; y++) for (let x = a; x <= b; x++) if (ink[y * w + x]) { if (y < top) top = y; if (y > bot) bot = y; }
+        if (bot - top < bh * 0.7) continue; // ícono "Alto" o ruido
+        const cw = b - a + 1;
+        if (cw < bh * 0.12) continue; // ruido delgado
+        if (cw < bh * 0.33) { digits.push(1); continue; }
+        if (cw > bh * 0.95) return { ok: false, why: 'pegados' };
+        const r = decodeDigit(ink, w, a, b, y0, y1);
+        if (r.d === null) return { ok: false, why: 'segmento ' + r.key };
+        digits.push(r.d);
+      }
+      if (!digits.length || digits.length > 3) return { ok: false, why: 'digitos' };
+      vals.push(+digits.join(''));
+    }
+    return { ok: true, sys: vals[0], dia: vals[1], pulse: vals[2] };
+  }
+
+  function read(gray, w, h) {
+    let { g, w: W, h: H } = resize(gray, w, h, 360);
+    const box = findLCD(g, W, H);
+    let tries = [];
+    if (box) tries.push(box);
+    tries.push({ x0: 0, x1: W - 1, y0: 0, y1: H - 1 });
+    let last = { ok: false, why: 'sin pantalla' };
+    for (const b of tries) {
+      const cw = b.x1 - b.x0 + 1, ch = b.y1 - b.y0 + 1, sub = new Uint8Array(cw * ch);
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) sub[y * cw + x] = g[(y + b.y0) * W + x + b.x0];
+      for (const k of [1, 0.92, 1.08, 0.85]) {
+        const ink = inkMap(sub, cw, ch, k);
+        const r = readRows(ink, cw, ch);
+        if (r.ok && r.sys >= 60 && r.sys <= 260 && r.dia >= 30 && r.dia <= 200 && r.pulse >= 30 && r.pulse <= 220 && r.sys > r.dia) return r;
+        if (!last.tried) last = Object.assign({ tried: 1 }, r.ok ? { ok: false, why: 'fuera de rango' } : r);
+      }
+    }
+    return last;
+  }
+
+  // Foto completa (sin recuadro): prueba varios recortes centrados.
+  function readWhole(gray, w, h) {
+    const small = resize(gray, w, h, Math.min(w, 900));
+    const g = small.g, W = small.w, H = small.h;
+    for (const sw of [0.8, 0.65, 0.95, 0.5]) for (const cy of [0.45, 0.38, 0.52, 0.3, 0.6]) for (const ar of [1.15, 1.35]) {
+      const cw = Math.round(W * sw), ch = Math.round(cw / ar);
+      const x0 = Math.round((W - cw) / 2), y0 = Math.round(H * cy - ch / 2);
+      if (y0 < 0 || y0 + ch > H) continue;
+      const sub = new Uint8Array(cw * ch);
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) sub[y * cw + x] = g[(y + y0) * W + x + x0];
+      const r = read(sub, cw, ch);
+      if (r.ok) return r;
+    }
+    return { ok: false, why: 'no encontrado' };
+  }
+
+  const api = { read, readWhole };
+  if (typeof module !== 'undefined') module.exports = api; else root.OmronOCR = api;
+})(this);
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const ampm = t => { const [h, m] = t.split(':').map(Number); return ((h % 12) || 12) + ':' + pad(m) + (h < 12 ? ' a. m.' : ' p. m.'); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+// ---------- datos ----------
+const DECO = '<svg class="deco" viewBox="0 0 40 40" aria-hidden="true"><g fill="#FFFFFF"><circle cx="20" cy="10" r="7"/><circle cx="29.5" cy="17" r="7"/><circle cx="26" cy="28" r="7"/><circle cx="14" cy="28" r="7"/><circle cx="10.5" cy="17" r="7"/></g><circle cx="20" cy="20" r="5" fill="#FFE7A3"/></svg>';
+const KEY = 'mama-salud-v1', FKEY = 'mama-salud-fotos-v1';
+function load(k, def) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? def; } catch (e) { return def; } }
+const S = load(KEY, null) || {
+  meds: [{ id: 'm1', name: 'Pastilla de la mañana', dose: '1 pastilla', time: '08:00' }, { id: 'm2', name: 'Pastilla de la noche', dose: '1 pastilla', time: '20:00' }],
+  taken: {}, bp: [], seen: {}, verse: 0, phrase: 0
+};
+let fotos = load(FKEY, {});
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('No se pudo guardar en este teléfono'); return false; } }
+function saveFotos() { try { localStorage.setItem(FKEY, JSON.stringify(fotos)); return true; } catch (e) { toast('Ya no hay espacio para más fotos'); return false; } }
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+
+// ---------- hoja (ventana de abajo) ----------
+function openSheet(html, onMount) {
+  const bg = $('sheetBg'), sh = $('sheet');
+  sh.innerHTML = html; bg.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => bg.classList.add('open')));
+  onMount && onMount(sh);
+  const f = sh.querySelector('input,button'); f && setTimeout(() => f.focus({ preventScroll: true }), 50);
+}
+function closeSheet() { const bg = $('sheetBg'); bg.classList.remove('open'); setTimeout(() => { bg.hidden = true; $('sheet').innerHTML = ''; }, 320); }
+$('sheetBg').addEventListener('click', e => { if (e.target.id === 'sheetBg') closeSheet(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheetBg').hidden) closeSheet(); });
+
+// ---------- navegación ----------
+const TABS = ['inicio', 'presion', 'comidas', 'calma'];
+function show(tab) {
+  if (!TABS.includes(tab)) tab = 'inicio';
+  TABS.forEach(t => { $('v-' + t).classList.toggle('on', t === tab); });
+  document.querySelectorAll('nav a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  if (tab === 'inicio') renderInicio();
+  if (tab === 'presion') renderPresion();
+  if (tab === 'comidas') renderComidas();
+  if (tab === 'calma') renderCalma();
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go; });
+
+// ---------- INICIO ----------
+function renderInicio() {
+  const now = new Date(), h = now.getHours();
+  $('saludo').innerHTML = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ', <span class="script" style="font-size:36px">Aleyda</span>';
+  $('topDate').textContent = now.toLocaleDateString('es-GT', { day: 'numeric', month: 'short' });
+  const f = now.toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('fecha').textContent = f.charAt(0).toUpperCase() + f.slice(1);
+  const tk = S.taken[dayKey(now)] || {};
+  const meds = S.meds.slice().sort((a, b) => a.time.localeCompare(b.time));
+  const next = meds.find(m => !tk[m.id]);
+  const p = $('proxima');
+  if (!meds.length) {
+    p.innerHTML = DECO + '<p class="lab">MEDICINAS</p><p>Todavía no hay medicinas. Agrega la primera.</p><button class="btn light" type="button" id="addFirst">Agregar medicina</button>';
+    $('addFirst').onclick = editMeds;
+  } else if (next) {
+    p.innerHTML = DECO + `<p class="lab">PRÓXIMA MEDICINA</p><div><p class="big">${esc(ampm(next.time))}</p><p style="font-size:19px;font-weight:700;margin-top:6px">${esc(next.name)}</p><p class="mut">${esc(next.dose)}</p></div><button class="btn light glow" type="button" id="tomar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ya me la tomé</button>`;
+    $('tomar').onclick = () => markTaken(next.id);
+  } else {
+    p.innerHTML = DECO + '<p class="lab">MEDICINAS</p><h2>¡Listo, Aleyda! Ya tomaste todas tus medicinas de hoy.</h2><p class="mut">Muy bien hecho.</p>';
+  }
+  $('hoy').innerHTML = meds.map(m => {
+    const t = tk[m.id];
+    return `<button class="item" type="button" data-med="${esc(m.id)}"><div style="flex:1"><p style="font-weight:800">${esc(ampm(m.time))} · ${esc(m.name)}</p><p class="mut" style="font-size:14px">${esc(m.dose)}</p></div>${t ? `<span class="chip ok">Tomada ${esc(ampm(t))}</span>` : '<span class="chip wait">Pendiente</span>'}</button>`;
+  }).join('') || '<p class="item mut">Sin medicinas</p>';
+  $('hoy').querySelectorAll('[data-med]').forEach(b => b.onclick = () => {
+    const id = b.dataset.med;
+    if ((S.taken[dayKey(new Date())] || {})[id]) askUndo(id); else markTaken(id);
+  });
+  const lb = S.bp.slice().sort((a, b) => b.ts - a.ts)[0], um = $('ultimaMini');
+  um.hidden = !lb;
+  if (lb) um.innerHTML = `<div class="row"><div><p class="lab">TU ÚLTIMA PRESIÓN</p><p style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px">${lb.sys} / ${lb.dia} <span class="mut" style="font-size:16px;font-weight:600">· pulso ${lb.pulse}</span></p><p class="mut" style="font-size:14px">${esc(fmtDate(lb.ts))}</p></div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>`;
+  $('pausaTxt').textContent = FRASES[(dayNum() + 3) % FRASES.length];
+}
+function markTaken(id) {
+  const k = dayKey(new Date());
+  (S.taken[k] = S.taken[k] || {})[id] = hhmm(new Date());
+  save(); renderInicio(); toast('Anotado. ¡Muy bien!');
+}
+function askUndo(id) {
+  const m = S.meds.find(x => x.id === id);
+  openSheet(`<h2>¿Quitar la marca de “${esc(m.name)}”?</h2><p class="mut">Úsalo solo si la marcaste por error.</p><button class="btn" type="button" id="u1">Sí, quitar la marca</button><button class="btn alt" type="button" id="u2">No, dejarla</button>`, () => {
+    $('u1').onclick = () => { delete S.taken[dayKey(new Date())][id]; save(); closeSheet(); renderInicio(); };
+    $('u2').onclick = closeSheet;
+  });
+}
+function editMeds() {
+  const list = () => S.meds.slice().sort((a, b) => a.time.localeCompare(b.time)).map(m => `<div class="item" style="cursor:default"><div style="flex:1"><p style="font-weight:800">${esc(ampm(m.time))} · ${esc(m.name)}</p><p class="mut" style="font-size:14px">${esc(m.dose)}</p></div><button class="btn ghost" type="button" data-del="${esc(m.id)}" aria-label="Borrar ${esc(m.name)}">Borrar</button></div>`).join('');
+  openSheet(`<h2>Mis medicinas</h2><div class="list" id="ml">${list()}</div>
+    <h2 style="margin-top:6px">Agregar una</h2>
+    <label class="field">Nombre<input id="mName" placeholder="Ej.: la de la presión" autocomplete="off"></label>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <label class="field">Cuánto<input id="mDose" value="1 pastilla" autocomplete="off"></label>
+      <label class="field">Hora<input id="mTime" type="time" value="08:00"></label>
+    </div>
+    <button class="btn" type="button" id="mAdd">Agregar</button><button class="btn alt" type="button" id="mClose">Listo</button>`, sh => {
+    const bind = () => sh.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.meds = S.meds.filter(m => m.id !== b.dataset.del); save(); $('ml').innerHTML = list(); bind(); });
+    bind();
+    $('mAdd').onclick = () => {
+      const name = $('mName').value.trim(), time = $('mTime').value || '08:00';
+      if (!name) { toast('Escribe el nombre de la medicina'); return; }
+      S.meds.push({ id: uid(), name, dose: $('mDose').value.trim() || '1 pastilla', time });
+      save(); $('ml').innerHTML = list(); bind(); $('mName').value = ''; toast('Medicina agregada');
+    };
+    $('mClose').onclick = () => { closeSheet(); renderInicio(); };
+  });
+}
+$('editMeds').onclick = editMeds;
+
+$('respaldo').onclick = () => openSheet(`<h2>Copia de seguridad</h2>
+  <p>Tus datos se guardan solo en este teléfono. Copia tus datos de vez en cuando y guárdalos en un chat de WhatsApp contigo misma o con tu hijo.</p>
+  <button class="btn" type="button" id="bCopy">Copiar mis datos</button>
+  <label class="field">Para recuperar, pega aquí una copia<textarea id="bPaste" rows="3" placeholder="Pega la copia aquí"></textarea></label>
+  <button class="btn alt" type="button" id="bLoad">Recuperar desde la copia</button>
+  <button class="btn ghost" type="button" id="bClose">Cerrar</button>`, () => {
+  $('bCopy').onclick = async () => {
+    const txt = 'MI-SALUD:' + JSON.stringify(S);
+    try { await navigator.clipboard.writeText(txt); toast('Copiado. Pégalo en WhatsApp.'); }
+    catch (e) { $('bPaste').value = txt; $('bPaste').select(); toast('Mantén presionado el texto y elige Copiar'); }
+  };
+  $('bLoad').onclick = () => {
+    const v = $('bPaste').value.trim().replace(/^MI-SALUD:/, '');
+    try { const d = JSON.parse(v); if (!Array.isArray(d.meds) || !Array.isArray(d.bp)) throw 0; Object.assign(S, d); save(); closeSheet(); show('inicio'); toast('Datos recuperados'); }
+    catch (e) { toast('Esa copia no se pudo leer'); }
+  };
+  $('bClose').onclick = closeSheet;
+});
+
+// ---------- PRESIÓN ----------
+function fmtDate(ts) { const d = new Date(ts); return d.toLocaleDateString('es-GT', { day: 'numeric', month: 'short' }) + ' · ' + ampm(hhmm(d)); }
+function renderPresion() {
+  const bp = S.bp.slice().sort((a, b) => b.ts - a.ts);
+  const u = $('ultima');
+  if (!bp.length) u.innerHTML = '<p class="lab">ÚLTIMA MEDIDA</p><p>Todavía no hay medidas. Mídete con el aparato y toma la foto.</p>';
+  else {
+    const l = bp[0];
+    u.innerHTML = `<p class="mut" style="font-size:15px">Última medida · ${esc(fmtDate(l.ts))}</p><div class="row" style="align-items:flex-end;justify-content:flex-start;gap:20px"><div><p class="big" style="color:var(--rose)">${l.sys}</p><p class="mut">Alta</p></div><p style="font-size:34px;color:var(--line)">/</p><div><p class="big" style="color:#D9773A">${l.dia}</p><p class="mut">Baja</p></div><div style="margin-left:auto;text-align:right"><p style="font-size:26px;font-weight:800">${l.pulse}</p><p class="mut">Pulso</p></div></div>`;
+  }
+  $('nMedidas').textContent = bp.length ? bp.length + (bp.length === 1 ? ' medida' : ' medidas') : '';
+  drawChart();
+  const wk = bp.filter(b => b.ts > Date.now() - 7 * 864e5);
+  const avg = k => Math.round(wk.reduce((s, b) => s + b[k], 0) / wk.length);
+  $('promedio').innerHTML = wk.length ? `<p class="lab">PROMEDIO DE LOS ÚLTIMOS 7 DÍAS</p><div class="row"><p style="font-size:28px;font-weight:800;font-variant-numeric:tabular-nums">${avg('sys')} / ${avg('dia')}</p><p class="mut">Pulso ${avg('pulse')} · ${wk.length} ${wk.length === 1 ? 'medida' : 'medidas'}</p></div>` : '<p class="lab">PROMEDIO DE LOS ÚLTIMOS 7 DÍAS</p><p class="mut">Aparece cuando tengas medidas esta semana.</p>';
+  $('hist').innerHTML = bp.slice(0, 30).map(b => `<button class="item" type="button" data-bp="${esc(b.id)}"><div style="flex:1"><p style="font-weight:800;font-variant-numeric:tabular-nums">${b.sys} / ${b.dia} <span class="mut" style="font-weight:600">· pulso ${b.pulse}</span></p><p class="mut" style="font-size:14px">${esc(fmtDate(b.ts))}</p></div></button>`).join('') || '<p class="item mut" style="cursor:default">Aquí verás tus medidas.</p>';
+  $('hist').querySelectorAll('[data-bp]').forEach(el => el.onclick = () => {
+    const b = S.bp.find(x => x.id === el.dataset.bp);
+    openSheet(`<h2>${b.sys} / ${b.dia} · pulso ${b.pulse}</h2><p class="mut">${esc(fmtDate(b.ts))}</p><button class="btn alt" type="button" id="dDel">Borrar esta medida</button><button class="btn" type="button" id="dOk">Cerrar</button>`, () => {
+      $('dDel').onclick = () => { S.bp = S.bp.filter(x => x.id !== b.id); save(); closeSheet(); renderPresion(); toast('Medida borrada'); };
+      $('dOk').onclick = closeSheet;
+    });
+  });
+}
+function drawChart() {
+  const svg = $('graf'), W = svg.clientWidth || 320, H = 170;
+  const pts = S.bp.slice().sort((a, b) => a.ts - b.ts).slice(-14);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  if (pts.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">La gráfica aparece desde la segunda medida</text>`; return; }
+  const all = pts.flatMap(p => [p.sys, p.dia]), lo = Math.min(...all) - 10, hi = Math.max(...all) + 10;
+  const L = 34, R = 12, T = 12, B = 24;
+  const X = i => L + i * (W - L - R) / (pts.length - 1), Y = v => T + (hi - v) * (H - T - B) / (hi - lo);
+  const path = k => pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[k]).toFixed(1)).join(' ');
+  const area = k => path(k) + ` L${X(pts.length - 1).toFixed(1)} ${H - B} L${L} ${H - B} Z`;
+  const ticks = [lo + 10, Math.round((lo + hi) / 2), hi - 10].map(Math.round);
+  svg.innerHTML = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0457F" stop-opacity=".25"/><stop offset="1" stop-color="#E0457F" stop-opacity="0"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8935A" stop-opacity=".22"/><stop offset="1" stop-color="#E8935A" stop-opacity="0"/></linearGradient></defs>`
+    + ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="currentColor" opacity=".08"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".55">${t}</text>`).join('')
+    + `<path d="${area('sys')}" fill="url(#ga)"/><path d="${path('sys')}" fill="none" stroke="#E0457F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`
+    + `<path d="${area('dia')}" fill="url(#gb)"/><path d="${path('dia')}" fill="none" stroke="#E8935A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`
+    + pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.sys)}" r="3.5" fill="#E0457F"/><circle cx="${X(i)}" cy="${Y(p.dia)}" r="3.5" fill="#E8935A"/>`).join('')
+    + `<text x="${L}" y="${H - 6}" font-size="12" fill="currentColor" opacity=".55">${esc(new Date(pts[0].ts).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' }))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="12" fill="currentColor" opacity=".55">${esc(new Date(pts[pts.length - 1].ts).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' }))}</text>`;
+}
+const chartObs = new ResizeObserver(() => { if ($('v-presion').classList.contains('on')) drawChart(); });
+chartObs.observe($('graf'));
+
+function confirmReading(vals, thumb, readOk) {
+  const now = new Date(), localNow = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + 'T' + hhmm(now);
+  openSheet(`<h2>${readOk ? 'Revisa tus números' : 'Escribe tus números'}</h2>
+    <p class="mut">${readOk ? 'Compáralos con la pantalla del aparato. Si alguno está mal, tócalo y corrígelo.' : (thumb ? 'No pude leer bien la foto. Escribe los números que dice el aparato.' : 'Escribe los números que dice el aparato.')}</p>
+    ${thumb ? `<img src="${thumb}" alt="Foto del aparato" style="width:100%;max-height:200px;object-fit:contain;border-radius:16px;background:#000">` : ''}
+    <div class="nums">
+      <label class="field">Alta (SYS)<input id="rSys" type="number" inputmode="numeric" value="${vals.sys ?? ''}"></label>
+      <label class="field">Baja (DIA)<input id="rDia" type="number" inputmode="numeric" value="${vals.dia ?? ''}"></label>
+      <label class="field">Pulso<input id="rPul" type="number" inputmode="numeric" value="${vals.pulse ?? ''}"></label>
+    </div>
+    <label class="field">Fecha y hora<input id="rWhen" type="datetime-local" value="${localNow}"></label>
+    <button class="btn" type="button" id="rSave">Guardar</button><button class="btn alt" type="button" id="rCancel">Cancelar</button>`, () => {
+    $('rSave').onclick = () => {
+      const sys = +$('rSys').value, dia = +$('rDia').value, pulse = +$('rPul').value;
+      if (!(sys >= 60 && sys <= 260 && dia >= 30 && dia <= 200 && pulse >= 30 && pulse <= 220)) { toast('Revisa los números, alguno no se ve bien'); return; }
+      const w = $('rWhen').value, ts = w ? new Date(w).getTime() : Date.now();
+      S.bp.push({ id: uid(), ts: isNaN(ts) ? Date.now() : ts, sys, dia, pulse, src: thumb ? 'foto' : 'mano' });
+      save(); closeSheet(); location.hash = 'presion'; renderPresion(); toast('Medida guardada');
+    };
+    $('rCancel').onclick = closeSheet;
+  });
+}
+$('aMano').onclick = () => confirmReading({}, null, false);
+
+// foto: primero ofrecer respirar
+$('tomarFoto').onclick = () => openSheet(`<h2>Antes de medirte</h2><p>Lo ideal es estar sentada y tranquila unos 5 minutos antes de medirte. ¿Quieres respirar conmigo primero?</p>
+  <button class="btn" type="button" id="pB">Sí, respirar 5 minutos</button><button class="btn alt" type="button" id="pF">Ya me medí, tomar la foto</button>`, () => {
+  $('pB').onclick = () => { closeSheet(); location.hash = 'calma'; setTimeout(() => startBreath(5, () => { location.hash = 'presion'; setTimeout(() => toast('Ahora mídete y toma la foto'), 400); }), 450); };
+  $('pF').onclick = () => { closeSheet(); setTimeout(openCam, 330); };
+});
+
+let stream = null;
+async function openCam() {
+  $('cam').hidden = false; $('camMsg').hidden = true; $('frame').hidden = false; $('camBar').hidden = false;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('no');
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    const v = $('vid'); v.srcObject = stream; await v.play();
+  } catch (e) { stopCam(false); $('cam').hidden = false; $('frame').hidden = true; $('camBar').hidden = true; $('camMsg').hidden = false; }
+}
+function stopCam(hide = true) { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('vid').srcObject = null; if (hide) $('cam').hidden = true; }
+$('camCancel').onclick = () => stopCam();
+$('camCancel2').onclick = () => stopCam();
+
+function toGray(ctx, w, h) {
+  const d = ctx.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h);
+  for (let i = 0; i < g.length; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  return g;
+}
+$('camShot').onclick = () => {
+  const v = $('vid'), vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw) return;
+  const box = v.getBoundingClientRect(), fr = $('frame').getBoundingClientRect();
+  const sc = Math.max(box.width / vw, box.height / vh), ox = (box.width - vw * sc) / 2, oy = (box.height - vh * sc) / 2;
+  let x = (fr.left - box.left - ox) / sc, y = (fr.top - box.top - oy) / sc, w = fr.width / sc, h = fr.height / sc;
+  const mx = w * 0.06, my = h * 0.06; x = Math.max(0, x - mx); y = Math.max(0, y - my); w = Math.min(vw - x, w + 2 * mx); h = Math.min(vh - y, h + 2 * my);
+  const c = document.createElement('canvas'), cw = Math.min(900, Math.round(w)), ch = Math.round(h * cw / w);
+  c.width = cw; c.height = ch; const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(v, x, y, w, h, 0, 0, cw, ch);
+  const thumb = c.toDataURL('image/jpeg', 0.7);
+  let r = OmronOCR.read(toGray(ctx, cw, ch), cw, ch);
+  if (!r.ok) { // por si quedó fuera del recuadro: prueba con toda la imagen
+    const c2 = document.createElement('canvas'), w2 = Math.min(1200, vw), h2 = Math.round(vh * w2 / vw);
+    c2.width = w2; c2.height = h2; const x2 = c2.getContext('2d', { willReadFrequently: true }); x2.drawImage(v, 0, 0, w2, h2);
+    r = OmronOCR.readWhole(toGray(x2, w2, h2), w2, h2);
+  }
+  stopCam();
+  confirmReading(r.ok ? r : {}, thumb, r.ok);
+};
+$('foto').onchange = e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  stopCam();
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const w = Math.min(1400, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0, w, h);
+    const t = document.createElement('canvas'), tw = 600, th = Math.round(h * tw / w); t.width = tw; t.height = th; t.getContext('2d').drawImage(c, 0, 0, tw, th);
+    const r = OmronOCR.readWhole(toGray(ctx, w, h), w, h);
+    URL.revokeObjectURL(url);
+    confirmReading(r.ok ? r : {}, t.toDataURL('image/jpeg', 0.7), r.ok);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('No se pudo abrir la foto'); };
+  img.src = url;
+};
+
+// importar CSV de OMRON connect
+$('csv').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const txt = await f.text(), lines = txt.split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) { toast('El archivo está vacío'); return; }
+  const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ',';
+  const cells = l => l.split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+  const hd = cells(lines[0]).map(h => h.toLowerCase());
+  const find = re => hd.findIndex(h => re.test(h));
+  const iS = find(/sist|syst|sys/), iD = find(/diast|dia(?!s)/), iP = find(/puls|pulso|frec|heart/), iDate = find(/fecha|date|measur|medici/), iT = find(/^hora|time/);
+  if (iS < 0 || iD < 0) { toast('No reconocí el archivo de OMRON'); return; }
+  const parseD = (d, t) => {
+    let m = d.match(/(\d{1,4})[\/\-.](\d{1,2})[\/\-.](\d{1,4})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if (!m) return NaN;
+    let [_, a, b, c, hh, mm] = m; a = +a; b = +b; c = +c;
+    let Y, M, D; if (a > 31) { Y = a; M = b; D = c; } else { D = a; M = b; Y = c < 100 ? 2000 + c : c; }
+    if (t && !hh) { const tm = t.match(/(\d{1,2}):(\d{2})/); if (tm) { hh = tm[1]; mm = tm[2]; } }
+    return new Date(Y, M - 1, D, +(hh || 12), +(mm || 0)).getTime();
+  };
+  let n = 0;
+  for (const l of lines.slice(1)) {
+    const c = cells(l), sys = parseInt(c[iS]), dia = parseInt(c[iD]), pulse = iP >= 0 ? parseInt(c[iP]) : 0;
+    const ts = iDate >= 0 ? parseD(c[iDate] || '', iT >= 0 ? c[iT] : '') : NaN;
+    if (!(sys > 50 && dia > 20) || isNaN(ts)) continue;
+    if (S.bp.some(b => Math.abs(b.ts - ts) < 60000 && b.sys === sys && b.dia === dia)) continue;
+    S.bp.push({ id: uid(), ts, sys, dia, pulse: pulse || 0, src: 'omron' }); n++;
+  }
+  save(); renderPresion(); toast(n ? `Se agregaron ${n} medidas de OMRON` : 'No había medidas nuevas');
+};
+
+$('resumen').onclick = () => {
+  const bp = S.bp.filter(b => b.ts > Date.now() - 30 * 864e5).sort((a, b) => b.ts - a.ts);
+  const avg = k => bp.length ? Math.round(bp.reduce((s, b) => s + b[k], 0) / bp.length) : '-';
+  const txt = 'Resumen de presión (últimos 30 días)\nPromedio: ' + avg('sys') + '/' + avg('dia') + ' · pulso ' + avg('pulse') + ' · ' + bp.length + ' medidas\n\n' + bp.map(b => fmtDate(b.ts) + ' — ' + b.sys + '/' + b.dia + ' · pulso ' + b.pulse).join('\n');
+  openSheet(`<h2>Resumen para el doctor</h2><p class="mut">Últimos 30 días</p>
+    <div class="card" style="box-shadow:none;border:2px solid var(--line)"><p class="lab">PROMEDIO</p><p style="font-size:28px;font-weight:800">${avg('sys')} / ${avg('dia')}</p><p class="mut">Pulso ${avg('pulse')} · ${bp.length} medidas</p></div>
+    <div class="list" style="box-shadow:none;border:2px solid var(--line)">${bp.map(b => `<div class="item" style="cursor:default;justify-content:space-between"><span>${esc(fmtDate(b.ts))}</span><b style="font-variant-numeric:tabular-nums">${b.sys}/${b.dia} · ${b.pulse}</b></div>`).join('') || '<p class="item mut">Sin medidas todavía</p>'}</div>
+    <p class="mut" style="font-size:14px">Puedes enseñarle esta pantalla al doctor o copiarla y mandarla por WhatsApp.</p>
+    <button class="btn" type="button" id="rsCopy">Copiar resumen</button><button class="btn alt" type="button" id="rsClose">Cerrar</button>`, () => {
+    $('rsCopy').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Resumen copiado'); } catch (e) { toast('No se pudo copiar aquí'); } };
+    $('rsClose').onclick = closeSheet;
+  });
+};
+
+// ---------- COMIDAS ----------
+const ART = {
+  bowl: (a, b) => `<ellipse cx="80" cy="58" rx="46" ry="11" fill="${a}"/><path d="M34 58h92a46 34 0 0 1-92 0z" fill="#fff" stroke="#E9C9D6" stroke-width="2"/><ellipse cx="80" cy="58" rx="44" ry="9" fill="${a}"/><circle cx="66" cy="56" r="5" fill="${b}"/><circle cx="88" cy="58" r="4" fill="#7FB069"/><circle cx="98" cy="55" r="4" fill="${b}"/><path d="M64 38c0-6 6-7 6-13M80 36c0-6 6-7 6-13M96 38c0-6 6-7 6-13" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>`,
+  plate: (a, b) => `<ellipse cx="80" cy="66" rx="58" ry="20" fill="#fff" stroke="#E9C9D6" stroke-width="2"/><ellipse cx="80" cy="63" rx="40" ry="12" fill="#F7EEF2"/><ellipse cx="70" cy="60" rx="20" ry="8" fill="${a}"/><ellipse cx="96" cy="62" rx="12" ry="6" fill="${b}"/><circle cx="60" cy="56" r="3" fill="#7FB069"/><circle cx="104" cy="58" r="3" fill="#7FB069"/>`,
+  cup: (a, b) => `<path d="M52 36h48v30a24 18 0 0 1-48 0z" fill="#fff" stroke="#E9C9D6" stroke-width="2"/><path d="M100 44h8a8 8 0 0 1 0 16h-8" fill="none" stroke="#E9C9D6" stroke-width="5"/><ellipse cx="76" cy="38" rx="22" ry="5" fill="${a}"/><circle cx="70" cy="37" r="2" fill="${b}"/><path d="M68 26c0-5 5-6 5-11M82 26c0-5 5-6 5-11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  fruit: (a, b) => `<path d="M30 52h100a50 30 0 0 1-100 0z" fill="#fff" stroke="#E9C9D6" stroke-width="2"/><rect x="48" y="38" width="16" height="16" rx="4" fill="${a}"/><rect x="66" y="34" width="16" height="16" rx="4" fill="${b}"/><rect x="84" y="38" width="16" height="16" rx="4" fill="${a}"/><rect x="58" y="44" width="14" height="12" rx="3" fill="#7FB069"/><rect x="92" y="44" width="14" height="12" rx="3" fill="${b}"/><circle cx="108" cy="40" r="7" fill="#C9E265"/>`,
+  tortilla: (a, b) => `<ellipse cx="80" cy="70" rx="52" ry="12" fill="#E8C98B"/><ellipse cx="80" cy="64" rx="52" ry="12" fill="#F1D9A5"/><ellipse cx="80" cy="58" rx="52" ry="12" fill="#F6E3B8"/><ellipse cx="80" cy="56" rx="34" ry="7" fill="${a}"/><circle cx="70" cy="54" r="4" fill="${b}"/><circle cx="90" cy="55" r="4" fill="#7FB069"/>`
+};
+function art(r) { const [k, a, b] = r.art; return `<svg viewBox="0 0 160 100" class="pic" role="img" aria-label="${esc(r.name)}" style="background:linear-gradient(160deg,#FFD6E6,#FFEFE6)">${ART[k](a, b)}</svg>`; }
+const COMMONS = {"d1": "Scrambled eggs-01.jpg", "d2": "Banana Oatmeal Breakfast Bowl (44302857265).jpg", "d3": "Frijoles con salsa y queso.jpg", "d4": "Batido de papaya.jpg", "d5": "Platano hervido.JPG", "d6": "Avocado toast with eggs (28508171495).jpg", "a1": "Caldo de res mexican food (cropped).jpg", "a2": "Pepián Guatemala.jpg", "a3": "Jocon.jpg", "a4": "Hilacha.jpg", "a5": "Chayote hervido.jpg", "a6": "Pollo al ajillo (Panaderas).jpg", "a7": "Arroz con pollo.jpg", "a8": "Chile Rellenos.jpg", "a9": "Grilled Tilapia 0.jpg", "c1": "Tostadas de Frijol.jpg", "c2": "Spinach omelette (3278835124).jpg", "c3": "Mexican Soup.jpg", "c4": "Cucumber, Tomato and Avocado Salad.jpg", "c5": "100320 atol de elote guatemala.JPG", "c6": "Tacos de carne asada con guacamole y cilantro.png", "r1": "Sliced fruits.jpg", "r2": "CookedCornOnTheCob.JPG", "r3": "Peanuts (24285094049).jpg", "r4": "Yogurt fruit bowl.jpg", "r5": "Fresh mangoes and bananas.JPG", "r7": "Tortillas de maiz blanco (México) 02.jpg", "r8": "Avocado toast.jpg", "r9": "Plantain demi-mûr bouilli.jpg", "r10": "Oatmeal (1).jpg"};
+const cFile = n => encodeURIComponent(n.replace(/ /g, '_'));
+const cUrl = (n, w) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + cFile(n) + '?width=' + w;
+const cPage = n => 'https://commons.wikimedia.org/wiki/File:' + cFile(n);
+function picHtml(r, cls, w) {
+  if (fotos[r.id]) return `<img src="${fotos[r.id]}" alt="${esc(r.name)}" class="${cls}">`;
+  const svg = art(r).replace('class="pic"', `class="${cls}"`);
+  if (!COMMONS[r.id]) return svg;
+  return `<img src="${cUrl(COMMONS[r.id], w || 800)}" alt="${esc(r.name)}" class="${cls}" loading="lazy" style="object-fit:cover;background:#FFE1EC" data-fb="${r.id}">`;
+}
+document.addEventListener('error', e => {
+  const im = e.target; if (!(im instanceof HTMLImageElement) || !im.dataset.fb) return;
+  const r = RECETAS.find(x => x.id === im.dataset.fb); if (!r) return;
+  const t = document.createElement('template'); t.innerHTML = art(r).replace('class="pic"', `class="${im.className}"`);
+  im.replaceWith(t.content.firstChild);
+}, true);
+const CATS = [['des', 'Desayuno'], ['alm', 'Almuerzo'], ['cen', 'Cena'], ['ref', 'Refacción']];
+let cat = 'alm', cur = {};
+function pick(c, avoid) {
+  const list = RECETAS.filter(r => r.cat === c), seen = S.seen[c] || [];
+  let pool = list.filter(r => !seen.includes(r.id) && r.id !== avoid);
+  if (!pool.length) { S.seen[c] = []; pool = list.filter(r => r.id !== avoid); }
+  const r = pool[Math.floor(Math.random() * pool.length)];
+  S.seen[c] = (S.seen[c] || []).concat(r.id).slice(-Math.max(1, list.length - 2)); save();
+  return r;
+}
+function renderComidas() {
+  const h = new Date().getHours();
+  if (!renderComidas.done) { cat = h < 10 ? 'des' : h < 15 ? 'alm' : h < 17 ? 'ref' : 'cen'; renderComidas.done = 1; }
+  $('cats').innerHTML = CATS.map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === cat}" data-cat="${k}">${n}</button>`).join('');
+  $('cats').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; renderComidas(); });
+  if (!cur[cat]) cur[cat] = pick(cat);
+  drawPlato();
+  const list = RECETAS.filter(r => r.cat === cat);
+  $('todasT').textContent = 'Todas las ideas de ' + CATS.find(c => c[0] === cat)[1].toLowerCase();
+  $('todas').innerHTML = list.map(r => `<button class="item" type="button" data-rec="${r.id}"><span class="mini">${picHtml(r, '', 160)}</span><div style="flex:1"><p style="font-weight:800">${esc(r.name)}</p><p class="mut" style="font-size:14px">${esc(r.cost)} · ${esc(r.time)}${r.where ? ' · ' + esc(r.where) : ''}</p></div></button>`).join('');
+  $('todas').querySelectorAll('[data-rec]').forEach(b => b.onclick = () => { cur[cat] = RECETAS.find(r => r.id === b.dataset.rec); drawPlato(); $('plato').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  const ev = $('evitar'); ev.hidden = cat !== 'ref';
+  if (cat === 'ref') ev.innerHTML = `<p class="lab">MEJOR EVITAR (TIENEN MUCHA SAL)</p><ul class="ing">${EVITAR.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+}
+function drawPlato() {
+  const r = cur[cat];
+  $('plato').innerHTML = `${picHtml(r, 'pic')}${!fotos[r.id] && COMMONS[r.id] ? `<a class="credit" href="${cPage(COMMONS[r.id])}" target="_blank" rel="noopener">Foto: Wikimedia Commons</a>` : ''}<div class="in"><h2 style="font-size:23px">${esc(r.name)}</h2><div class="tags"><span class="tag" style="color:var(--rose)">${esc(r.cost)}</span><span class="tag">${esc(r.time)}</span>${r.where ? `<span class="tag">${esc(r.where)}</span>` : ''}</div><div><p class="lab" style="margin-bottom:6px">NECESITAS</p><ul class="ing">${r.ing.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>${r.tip ? `<p class="tip">${esc(r.tip)}</p>` : ''}</div>`;
+  $('plato').style.animation = 'none'; void $('plato').offsetWidth; $('plato').style.animation = 'fade .35s ease';
+}
+$('otra').onclick = () => { cur[cat] = pick(cat, cur[cat]?.id); drawPlato(); };
+$('fotoPlato').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const r = cur[cat], url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const w = 640, h = 400, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight), dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+    c.getContext('2d').drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    fotos[r.id] = c.toDataURL('image/jpeg', 0.72); URL.revokeObjectURL(url);
+    if (saveFotos()) { renderComidas(); toast('Foto puesta'); } else delete fotos[r.id];
+  };
+  img.src = url;
+};
+
+// ---------- CALMA ----------
+function dayNum() { const d = new Date(); return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5); }
+let vOff = 0, fOff = 0;
+function renderCalma() {
+  const v = VERSOS[(dayNum() + vOff) % VERSOS.length];
+  $('verso').textContent = '“' + v[0] + '”'; $('cita').textContent = v[1] + ' · RVR 1909';
+  $('frase').textContent = FRASES[(dayNum() + fOff) % FRASES.length];
+  $('mins').innerHTML = [1, 3, 5].map(m => `<button type="button" role="tab" aria-selected="${m === bMin}" data-min="${m}">${m} min</button>`).join('');
+  $('mins').querySelectorAll('[data-min]').forEach(b => b.onclick = () => { if (bTimer) return; bMin = +b.dataset.min; renderCalma(); });
+  if (!bTimer) $('breTime').textContent = bMin + ' minuto' + (bMin > 1 ? 's' : '');
+}
+$('otroVerso').onclick = () => { vOff++; renderCalma(); };
+$('otraFrase').onclick = () => { fOff++; renderCalma(); };
+let bMin = 3, bTimer = null, bDone = null;
+function startBreath(min, done) {
+  if (min) bMin = min; bDone = done || null; renderCalma();
+  const end = Date.now() + bMin * 60000, circ = $('circ'), txt = $('breTxt');
+  let phase = 0;
+  const step = () => {
+    const left = end - Date.now();
+    if (left <= 0) return stopBreath(true);
+    phase = 1 - phase;
+    circ.style.transitionDuration = phase ? '4s' : '6s';
+    circ.style.transform = phase ? 'scale(1)' : 'scale(.55)';
+    txt.textContent = phase ? 'Inhala…' : 'Exhala…';
+    bTimer = setTimeout(step, phase ? 4000 : 6000);
+  };
+  const tick = () => { const l = Math.max(0, end - Date.now()); $('breTime').textContent = 'Quedan ' + Math.floor(l / 60000) + ':' + pad(Math.floor(l / 1000) % 60); };
+  tick(); step.tk = setInterval(tick, 1000); bTimer = setTimeout(() => { }, 0); step();
+  $('breBtn').textContent = 'Detener'; $('breBtn').classList.remove('glow');
+  startBreath.tk = step.tk;
+  $('circ').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function stopBreath(finished) {
+  clearTimeout(bTimer); clearInterval(startBreath.tk); bTimer = null;
+  $('circ').style.transitionDuration = '1.2s'; $('circ').style.transform = 'scale(.55)';
+  $('breTxt').textContent = finished ? 'Muy bien' : 'Respira';
+  $('breBtn').textContent = 'Empezar'; $('breBtn').classList.add('glow');
+  $('breTime').textContent = finished ? 'Lo hiciste muy bien, Aleyda. Que Dios te dé paz hoy.' : bMin + ' minuto' + (bMin > 1 ? 's' : '');
+  const d = bDone; bDone = null; if (finished && d) setTimeout(d, 1800);
+}
+$('breBtn').onclick = () => bTimer ? stopBreath(false) : startBreath();
+
+// ---------- contenido ----------
+const VERSOS = [
+  ['Jehová es mi pastor; nada me faltará.', 'Salmos 23:1'],
+  ['No temas, que yo soy contigo; no desmayes, que yo soy tu Dios que te esfuerzo: siempre te ayudaré, siempre te sustentaré con la diestra de mi justicia.', 'Isaías 41:10'],
+  ['Venid a mí todos los que estáis trabajados y cargados, que yo os haré descansar.', 'Mateo 11:28'],
+  ['La paz os dejo, mi paz os doy: no como el mundo la da, yo os la doy. No se turbe vuestro corazón, ni tenga miedo.', 'Juan 14:27'],
+  ['Por nada estéis afanosos; sino sean notorias vuestras peticiones delante de Dios en toda oración y ruego, con hacimiento de gracias.', 'Filipenses 4:6'],
+  ['Y la paz de Dios, que sobrepuja todo entendimiento, guardará vuestros corazones y vuestros entendimientos en Cristo Jesús.', 'Filipenses 4:7'],
+  ['Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones.', 'Salmos 46:1'],
+  ['Echando toda vuestra solicitud en él, porque él tiene cuidado de vosotros.', '1 Pedro 5:7'],
+  ['Así que, no os congojéis por el día de mañana; que el día de mañana traerá su fatiga: basta al día su afán.', 'Mateo 6:34'],
+  ['Alzaré mis ojos a los montes, de donde vendrá mi socorro. Mi socorro viene de Jehová, que hizo los cielos y la tierra.', 'Salmos 121:1-2'],
+  ['Echa sobre Jehová tu carga, y él te sustentará.', 'Salmos 55:22'],
+  ['Tú le guardarás en completa paz, cuyo pensamiento en ti persevera; porque en ti se ha confiado.', 'Isaías 26:3'],
+  ['En paz me acostaré, y asimismo dormiré; porque tú, Jehová, solo me harás estar confiado.', 'Salmos 4:8'],
+  ['Busqué a Jehová, y él me oyó, y libróme de todos mis temores.', 'Salmos 34:4'],
+  ['Mira que te mando que te esfuerces y seas valiente: no temas ni desmayes, porque Jehová tu Dios será contigo en donde quiera que fueres.', 'Josué 1:9']
+];
+const FRASES = [
+  'Respira hondo. Lo que hoy no se resuelva, mañana también tiene su tiempo.',
+  'Cuidarte también es una forma de cuidar a los tuyos.',
+  'Hoy no tienes que poder con todo. Un paso a la vez está bien.',
+  'Detente un momento, suelta los hombros y respira despacio.',
+  'Tu calma vale más que cualquier prisa.',
+  'Si algo te alteró, date cinco minutos antes de responder.',
+  'Eres querida. No cargues sola lo que puedes compartir.',
+  'Un vaso de agua, una pausa y una oración. Empieza por ahí.',
+  'Lo estás haciendo bien, aunque no siempre lo sientas.',
+  'Hoy elige una cosa pequeña que te dé paz.',
+  'No todo depende de ti. Descansa en lo que no puedes controlar.',
+  'Sal a ver el cielo un ratito. Te va a hacer bien.',
+  'Tu salud es un regalo. Cada pastilla y cada pausa cuentan.',
+  'Habla despacio, camina despacio, respira despacio.',
+  'Agradece una cosa buena de hoy, por pequeña que sea.'
+];
+const EVITAR = ['Consomé y cubitos', 'Boquitas en bolsa (tortrix, papalinas)', 'Chicharrones', 'Embutidos: salchicha, jamón, chorizo, longaniza', 'Queso seco y quesos muy salados', 'Sopas instantáneas', 'Salsa inglesa, soya y salsas de bote', 'Galletas saladas', 'Comida rápida y frituras'];
+const RECETAS = [
+  // desayuno
+  { id: 'd1', cat: 'des', name: 'Huevos revueltos con tomate y cebolla', time: '15 min', cost: 'Barato', ing: ['Huevos', 'Tomate', 'Cebolla', 'Tortillas'], tip: 'Dale sabor con chile pimiento y una pizca de orégano en vez de sal.', art: ['plate', '#F6D365', '#E4572E'] },
+  { id: 'd2', cat: 'des', name: 'Mosh con canela y banano', time: '15 min', cost: 'Barato', ing: ['Avena en hojuelas', 'Leche o agua', 'Canela en raja', 'Banano en rodajas'], tip: 'Endulza poquito: el banano ya le da sabor dulce.', art: ['cup', '#E9D8B4', '#F6D365'] },
+  { id: 'd3', cat: 'des', name: 'Frijoles caseros con huevo y aguacate', time: '15 min', cost: 'Barato', ing: ['Frijoles negros cocidos en casa', 'Huevo estrellado o duro', 'Aguacate', 'Tortillas'], tip: 'Los frijoles de lata o bolsa traen mucha sal; los de la olla son mejores.', art: ['plate', '#3B2A2A', '#9BC53D'] },
+  { id: 'd4', cat: 'des', name: 'Licuado de papaya con avena', time: '5 min', cost: 'Barato', ing: ['Papaya', 'Leche', 'Avena', 'Canela'], tip: 'Acompáñalo con un pan integral o una tortilla.', art: ['cup', '#F7A072', '#F6D365'] },
+  { id: 'd5', cat: 'des', name: 'Plátano cocido con frijol y crema', time: '20 min', cost: 'Barato', ing: ['Plátano maduro', 'Frijoles caseros', 'Un poquito de crema'], tip: 'Cocido en agua es más liviano que frito.', art: ['plate', '#F2C14E', '#3B2A2A'] },
+  { id: 'd6', cat: 'des', name: 'Pan integral con aguacate y huevo', time: '10 min', cost: 'Medio', ing: ['Pan integral', 'Aguacate', 'Huevo', 'Limón y pimienta'], tip: 'El limón y la pimienta reemplazan muy bien a la sal.', art: ['plate', '#9BC53D', '#F6D365'] },
+  // almuerzo
+  { id: 'a1', cat: 'alm', name: 'Caldo de pollo con verduras', time: '45 min', cost: 'Barato', ing: ['Pollo', 'Güisquil y zanahoria', 'Papa y elote', 'Culantro, cebolla y ajo'], tip: 'Sin cubito ni consomé: el sabor sale del culantro, la cebolla y un chorrito de limón al servir.', art: ['bowl', '#F4C870', '#E4572E'] },
+  { id: 'a2', cat: 'alm', name: 'Pepián de pollo con recado casero', time: '1 h 15 min', cost: 'Medio', ing: ['Pollo', 'Tomate y miltomate', 'Chile pasa y guaque', 'Pepitoria y ajonjolí'], tip: 'Tuesta bien las semillas y los chiles: el sabor viene de ahí, no de la sal.', art: ['bowl', '#9C4A2A', '#7FB069'] },
+  { id: 'a3', cat: 'alm', name: 'Jocón de pollo', time: '1 h', cost: 'Medio', ing: ['Pollo', 'Miltomate', 'Culantro y cebollín', 'Chile pimiento verde'], tip: 'Mucho culantro y miltomate le dan todo el sabor.', art: ['bowl', '#6BAA4B', '#F6D365'] },
+  { id: 'a4', cat: 'alm', name: 'Hilachas con verduras', time: '1 h', cost: 'Medio', ing: ['Carne de res para deshilachar', 'Tomate y miltomate', 'Papa y zanahoria', 'Chile guaque'], tip: 'Cocina la carne con ajo, cebolla y laurel en vez de sal.', art: ['bowl', '#C8462D', '#F2C14E'] },
+  { id: 'a5', cat: 'alm', name: 'Güisquiles envueltos en huevo', time: '30 min', cost: 'Barato', ing: ['Güisquiles', 'Huevos', 'Tomate', 'Cebolla'], tip: 'Van bien con chirmol de tomate asado y limón, en lugar de queso seco.', art: ['plate', '#C9E265', '#E4572E'] },
+  { id: 'a6', cat: 'alm', name: 'Pollo guisado con papa y zanahoria', time: '45 min', cost: 'Barato', ing: ['Pollo', 'Papa', 'Zanahoria', 'Tomate, cebolla y chile pimiento'], tip: 'Un poco de comino y orégano le dan sabor de guiso de casa.', art: ['bowl', '#D9772B', '#F2C14E'] },
+  { id: 'a7', cat: 'alm', name: 'Arroz con pollo y verduras', time: '40 min', cost: 'Barato', ing: ['Arroz', 'Pollo en trocitos', 'Arveja y zanahoria', 'Ajo y cebolla'], tip: 'Sofríe bien el arroz con ajo y cebolla para que quede sabroso.', art: ['plate', '#F4D58D', '#E4572E'] },
+  { id: 'a8', cat: 'alm', name: 'Chiles pimientos rellenos al horno', time: '50 min', cost: 'Medio', ing: ['Chiles pimientos', 'Carne molida', 'Ejote, zanahoria y güisquil picados', 'Salsa de tomate natural'], tip: 'Al horno y sin capear quedan más livianos que fritos.', art: ['plate', '#5B9A3C', '#C8462D'] },
+  { id: 'a9', cat: 'alm', name: 'Pescado a la plancha con arroz', time: '30 min', cost: 'Medio', ing: ['Filete de tilapia', 'Limón y ajo', 'Arroz blanco', 'Ensalada de pepino y tomate'], tip: 'Marina el pescado con limón, ajo y pimienta.', art: ['plate', '#F1E3C8', '#9BC53D'] },
+  // cena
+  { id: 'c1', cat: 'cen', name: 'Tostadas de frijol con repollo', time: '15 min', cost: 'Barato', ing: ['Tostadas', 'Frijoles caseros', 'Repollo y tomate picados', 'Limón'], tip: 'Mejor sin queso seco; el limón y el repollo le dan frescura.', art: ['tortilla', '#3B2A2A', '#9BC53D'] },
+  { id: 'c2', cat: 'cen', name: 'Tortilla de huevo con espinaca', time: '15 min', cost: 'Barato', ing: ['Huevos', 'Espinaca o chipilín', 'Cebolla', 'Tortillas'], tip: 'El chipilín le da un sabor muy chapín.', art: ['plate', '#F6D365', '#5B9A3C'] },
+  { id: 'c3', cat: 'cen', name: 'Sopa de fideos casera', time: '25 min', cost: 'Barato', ing: ['Fideos', 'Tomate licuado', 'Cebolla y ajo', 'Güisquil en cuadritos'], tip: 'Haz el caldo con tomate y verduras, sin sobre de sopa.', art: ['bowl', '#E8623A', '#F6D365'] },
+  { id: 'c4', cat: 'cen', name: 'Ensalada de pollo con aguacate', time: '20 min', cost: 'Medio', ing: ['Pollo cocido deshilachado', 'Aguacate', 'Tomate y pepino', 'Limón'], tip: 'Aliña con limón y un chorrito de aceite.', art: ['plate', '#9BC53D', '#F1E3C8'] },
+  { id: 'c5', cat: 'cen', name: 'Atol de elote con pan', time: '30 min', cost: 'Barato', ing: ['Elote tierno', 'Leche', 'Canela', 'Un pan pequeño'], tip: 'Que sea pan de la panadería en porción chica.', art: ['cup', '#F6D365', '#E9D8B4'] },
+  { id: 'c6', cat: 'cen', name: 'Tacos de pollo con chirmol', time: '20 min', cost: 'Barato', ing: ['Tortillas', 'Pollo deshilachado', 'Chirmol de tomate asado', 'Repollo'], tip: 'Calienta los tacos en comal en vez de freírlos.', art: ['tortilla', '#E4572E', '#F1E3C8'] },
+  // refacción
+  { id: 'r1', cat: 'ref', name: 'Fruta picada con limón', time: 'Listo', cost: 'Barato', where: 'Para comprar', ing: ['Mango, piña, papaya o sandía', 'Limón'], tip: 'Pídela sin sal ni pepita salada.', art: ['fruit', '#F7A072', '#F6D365'] },
+  { id: 'r2', cat: 'ref', name: 'Elote cocido', time: 'Listo', cost: 'Barato', where: 'Para comprar', ing: ['Elote cocido', 'Limón'], tip: 'Con limón queda rico; mejor sin sal.', art: ['plate', '#F6D365', '#9BC53D'] },
+  { id: 'r3', cat: 'ref', name: 'Manías sin sal', time: 'Listo', cost: 'Barato', where: 'Para comprar', ing: ['Manías naturales sin sal'], tip: 'Un puñito es suficiente.', art: ['fruit', '#C99C6B', '#E0B88A'] },
+  { id: 'r4', cat: 'ref', name: 'Yogur natural con fruta', time: '2 min', cost: 'Medio', where: 'Para comprar', ing: ['Yogur natural', 'Fruta picada', 'Avena'], art: ['cup', '#FFF5EE', '#F7A072'] },
+  { id: 'r5', cat: 'ref', name: 'Banano o mango', time: 'Listo', cost: 'Barato', where: 'Para comprar', ing: ['Una fruta entera'], tip: 'La refacción más fácil de todas.', art: ['fruit', '#F6D365', '#F7A072'] },
+  { id: 'r6', cat: 'ref', name: 'Pepino o jícama con limón', time: '5 min', cost: 'Barato', where: 'En casa', ing: ['Pepino o jícama', 'Limón', 'Chile en polvo al gusto'], art: ['fruit', '#9BC53D', '#F1E3C8'] },
+  { id: 'r7', cat: 'ref', name: 'Tortilla con frijol', time: '5 min', cost: 'Barato', where: 'En casa', ing: ['Tortilla', 'Frijoles caseros'], art: ['tortilla', '#3B2A2A', '#F1E3C8'] },
+  { id: 'r8', cat: 'ref', name: 'Pan integral con aguacate', time: '5 min', cost: 'Medio', where: 'En casa', ing: ['Pan integral', 'Aguacate', 'Limón'], art: ['plate', '#9BC53D', '#E9D8B4'] },
+  { id: 'r9', cat: 'ref', name: 'Plátano cocido', time: '15 min', cost: 'Barato', where: 'En casa', ing: ['Plátano maduro', 'Canela'], art: ['plate', '#F2C14E', '#C99C6B'] },
+  { id: 'r10', cat: 'ref', name: 'Atol de avena', time: '10 min', cost: 'Barato', where: 'En casa', ing: ['Avena', 'Leche o agua', 'Canela'], art: ['cup', '#E9D8B4', '#C99C6B'] }
+];
+
+// arranque
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+show(location.hash.slice(1) || 'inicio');
+const sp = $('splash'); setTimeout(() => { sp.classList.add('bye'); setTimeout(() => sp.remove(), 700); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1100);
+}
+
+</script>
+</body>
+</html>
