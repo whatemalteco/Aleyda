@@ -61,11 +61,6 @@ nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:
     <div class="list" id="hoy"></div>
   </div>
   <button class="card" type="button" id="ultimaMini" data-go="presion" hidden style="border:0;text-align:left;cursor:pointer;font:inherit;color:inherit"></button>
-  <div class="card" id="pausa" style="background:linear-gradient(150deg,#F3E4FF,#FFE6EF)">
-    <p class="lab">UN MOMENTO PARA TI</p>
-    <p id="pausaTxt" style="font-size:17px;font-weight:700"></p>
-    <button class="btn alt" type="button" data-go="calma">Tómate 5 minutos</button>
-  </div>
   <button class="btn ghost" type="button" id="respaldo">Copia de seguridad de mis datos</button>
 </section>
 
@@ -73,10 +68,7 @@ nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:
   <h1>Mi presión</h1>
   <div class="card" id="ultima"></div>
   <button class="btn glow" type="button" id="tomarFoto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto del aparato</button>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-    <button class="btn alt" type="button" id="aMano">Escribir a mano</button>
-    <label class="btn alt" for="csv" tabindex="0">Importar de OMRON</label>
-  </div>
+  <button class="btn alt" type="button" id="aMano">Escribir a mano</button>
   <input type="file" id="csv" accept=".csv,text/csv,text/plain" hidden>
   <div class="card">
     <div class="row"><h2>Últimas medidas</h2><span class="mut" style="font-size:14px" id="nMedidas"></span></div>
@@ -457,7 +449,7 @@ function renderInicio() {
   const lb = S.bp.slice().sort((a, b) => b.ts - a.ts)[0], um = $('ultimaMini');
   um.hidden = !lb;
   if (lb) um.innerHTML = `<div class="row"><div><p class="lab">TU ÚLTIMA PRESIÓN</p><p style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px">${lb.sys} / ${lb.dia} <span class="mut" style="font-size:16px;font-weight:600">· pulso ${lb.pulse}</span></p><p class="mut" style="font-size:14px">${esc(fmtDate(lb.ts))}</p></div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>`;
-  $('pausaTxt').textContent = FRASES[(dayNum() + 3) % FRASES.length];
+  
 }
 function markTaken(id) {
   const k = dayKey(new Date());
