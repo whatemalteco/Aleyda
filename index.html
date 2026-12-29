@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aleyda</title>
-<meta name="theme-color" content="#FFE3EE">
+<meta name="theme-color" content="#F6F1F3">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#FFF1F6;--card:#FFFFFF;--ink:#3A1F2D;--mut:#7A5A6B;--rose:#C2286B;--on:#FFFFFF;--soft:#FFE1EC;--line:#F8DCE7;--ok:#2F7A4B;--warn:#9A5A12;--sh:0 8px 26px rgba(194,40,107,.10),0 1px 3px rgba(194,40,107,.06)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -47,8 +47,8 @@ nav div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;ma
 nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;text-decoration:none;color:var(--mut);font-size:13px;font-weight:700;min-height:52px;justify-content:center;border-radius:14px}
 nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:24px;stroke:currentColor}nav a.on{color:var(--rose);background:var(--soft);border-radius:22px}nav a.on span{font-weight:800}
 </style>
-<div id="splash" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#F7A1C4"><circle cx="20" cy="10" r="7"/><circle cx="29.5" cy="17" r="7"/><circle cx="26" cy="28" r="7"/><circle cx="14" cy="28" r="7"/><circle cx="10.5" cy="17" r="7"/></g><circle cx="20" cy="20" r="5" fill="#FFD36E"/></svg><span class="script">Aleyda</span><p>Tu salud, con cariño</p></div>
-<header class="top"><div class="b"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#F7A1C4"><circle cx="20" cy="10" r="7"/><circle cx="29.5" cy="17" r="7"/><circle cx="26" cy="28" r="7"/><circle cx="14" cy="28" r="7"/><circle cx="10.5" cy="17" r="7"/></g><circle cx="20" cy="20" r="5" fill="#FFD36E"/></svg><span class="script">Aleyda</span></div><span class="mut" id="topDate" style="font-size:14px;font-weight:700"></span></header>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 36v24" stroke="#5E9E57" stroke-width="3.2" stroke-linecap="round"/><path d="M32 56c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#78B86C"/><path d="M32 51c7-2 12-7 13-14-7 2-11 7-13 14z" fill="#68AC5D"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#EC5C8E"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#F78FB3"/></svg><span class="script">Aleyda</span><p>Tu salud, con cariño</p></div>
+<header class="top"><div class="b"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 36v24" stroke="#5E9E57" stroke-width="3.2" stroke-linecap="round"/><path d="M32 56c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#78B86C"/><path d="M32 51c7-2 12-7 13-14-7 2-11 7-13 14z" fill="#68AC5D"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#EC5C8E"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#F78FB3"/></svg><span class="script">Aleyda</span></div><span class="mut" id="topDate" style="font-size:14px;font-weight:700"></span></header>
 <main>
 <section class="view on" id="v-inicio" aria-label="Inicio">
   <div>
@@ -73,7 +73,7 @@ nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:
   <div class="card chartcard">
     <div class="row"><h2>Mi presión en el tiempo</h2><span class="mut" style="font-size:14px" id="nMedidas"></span></div>
     <div class="seg" id="rango" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
-    <div class="chartwrap"><svg id="graf" width="100%" height="230" role="img" aria-label="Gráfica de presión alta y baja"></svg><div class="tip" id="tip" hidden></div></div>
+    <div class="chartwrap"><svg id="graf" width="100%" height="230" role="img" aria-label="Gráfica de presión alta y baja"></svg><div class="ctip" id="tip" hidden></div></div>
     <div class="legend"><span><i style="background:linear-gradient(90deg,#E2468A,#F27BAA)"></i>Alta</span><span><i style="background:linear-gradient(90deg,#F2A65A,#FFC48A)"></i>Baja</span><span><i class="dash"></i>Promedio</span><span class="mut" style="margin-left:auto">Toca la gráfica</span></div>
   </div>
   <div class="card" id="promedio"></div>
@@ -82,8 +82,8 @@ nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:
 #graf .ln{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:draw 1.4s cubic-bezier(.4,0,.2,1) forwards}
 #graf .ar{opacity:0;animation:fadein 1s .5s ease forwards}#graf .dt{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,.9,.3,1.4) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}@keyframes fadein{to{opacity:1}}
-.tip{position:absolute;top:6px;transform:translateX(-50%);background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(194,40,107,.22);padding:8px 12px;font-size:13px;white-space:nowrap;pointer-events:none;transition:left .15s ease}
-.tip b{font-size:16px;font-variant-numeric:tabular-nums}
+.ctip{position:absolute;top:6px;transform:translateX(-50%);background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(194,40,107,.22);padding:8px 12px;font-size:13px;white-space:nowrap;pointer-events:none;transition:left .15s ease}
+.ctip b{font-size:16px;font-variant-numeric:tabular-nums}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:700;align-items:center}.legend i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle}.legend i.dash{background:repeating-linear-gradient(90deg,#C2286B 0 4px,transparent 4px 7px)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:linear-gradient(160deg,#FFE6EF,#FFF5F8);border-radius:20px;padding:14px}.stat.b{background:linear-gradient(160deg,#FFEEDF,#FFF8F1)}
 .stat p:nth-child(2){font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:4px}
@@ -123,14 +123,14 @@ nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:
 
 <section class="view" id="v-calma" aria-label="Calma">
   <h1>Un momento de calma, <span class="script" style="font-size:34px">Aleyda</span></h1>
-  <div class="card" style="background:linear-gradient(150deg,#FFDDEA,#F3E4FF);box-shadow:var(--sh)">
+  <div class="card">
     <p class="lab">VERSÍCULO DEL DÍA</p>
     <p id="verso" style="font-size:20px;line-height:1.45;font-weight:700"></p>
     <div class="row"><p class="mut" id="cita" style="font-size:15px"></p><button class="btn ghost" type="button" id="otroVerso">Otro</button></div>
   </div>
   <div class="card breathe">
     <h2>Respira conmigo</h2>
-    <div class="circle-wrap"><div class="circle" id="circ"></div><p id="breTxt">Respira</p></div>
+    <div class="circle-wrap"><div class="circle" id="circ"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 66v46" stroke="#5E9E57" stroke-width="4" stroke-linecap="round"/><path d="M60 104c-14-3-23-13-25-28 12 3 21 12 25 28z" fill="#7DBB70"/><path d="M60 96c12-3 20-12 22-25-12 3-19 11-22 25z" fill="#68AC5D"/><g class="pet"><path class="pl" d="M60 68c-14 0-24-14-24-40l12 10z" fill="#E25A8C"/><path class="pr" d="M60 68c14 0 24-14 24-40l-12 10z" fill="#E25A8C"/><path class="pc" d="M48 36l12-20 12 20c-1 20-5 32-12 32s-11-12-12-32z" fill="#F48FB1"/></g></svg></div><p id="breTxt">Respira</p></div>
     <p class="mut" id="breTime" style="text-align:center;font-variant-numeric:tabular-nums"></p>
     <div class="seg" id="mins" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
     <button class="btn glow" type="button" id="breBtn">Empezar</button>
@@ -190,6 +190,55 @@ nav a{transition:background .3s ease,color .3s ease}nav a svg{width:24px;height:
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 
+  
+<style>
+/* ===== Rediseño estilo Apple + tulipanes ===== */
+:root{--bg:#F6F1F3;--card:#FFFFFF;--ink:#1D1418;--mut:#6F5E66;--rose:#D23C74;--on:#FFFFFF;--soft:#FCE8EF;--line:rgba(60,20,40,.10);--sh:0 1px 2px rgba(40,10,25,.05),0 8px 24px rgba(40,10,25,.05)}
+body{background:var(--bg);font:16px/1.45 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+h1{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.028em}h2{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.018em}
+.lab{font-size:12.5px;font-weight:700;letter-spacing:.05em;color:var(--rose)}
+main{padding-top:14px}
+.btn{background:var(--rose);border-radius:14px;min-height:50px;font-weight:700;font-size:17px;letter-spacing:-.01em;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.btn:active{transform:scale(.97);opacity:.88}
+.btn.alt{background:var(--soft);color:var(--rose);border:0}.btn.light{background:var(--rose);color:#fff}.btn.ghost{background:transparent;color:var(--rose);font-weight:600}
+.glow{animation:glow2 8s ease-in-out infinite}@keyframes glow2{0%,84%,100%{box-shadow:0 0 0 rgba(210,60,116,0)}92%{box-shadow:0 6px 22px rgba(210,60,116,.38)}}
+.card{border-radius:22px;box-shadow:var(--sh);padding:20px}
+.hero{background:#fff;color:var(--ink);box-shadow:var(--sh);position:relative;overflow:hidden}.hero .lab{color:var(--rose)}.hero .mut{color:var(--mut)}
+.hero .deco{position:absolute;right:4px;top:8px;width:112px;height:auto;opacity:1;pointer-events:none}
+.big{font-size:46px;letter-spacing:-.03em}
+.list{border-radius:18px;box-shadow:var(--sh)}.item{border-bottom:0;position:relative;transition:background .2s ease}.item:active{background:#F8F2F5}
+.item+.item::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.chip{font-weight:700;font-size:13px;border-radius:10px}.chip.ok{background:#E7F5EC;color:#1F7A41}.chip.wait{background:#FFF1E2;color:#9C560E}
+.seg{background:rgba(118,104,111,.12);border-radius:12px;padding:3px;gap:2px}.seg button{border-radius:10px;min-height:42px;font-weight:600;font-size:14px;color:var(--ink)}
+.seg button[aria-selected=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.10),0 4px 10px rgba(0,0,0,.06)}
+.top{background:rgba(246,241,243,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.top svg{width:28px;height:28px}.top .script{font-size:27px}
+nav{background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px rgba(40,10,25,.12),0 1px 2px rgba(40,10,25,.06)}
+nav a{color:#86747C;font-weight:600}nav a.on{color:var(--rose);background:rgba(210,60,116,.10);border-radius:22px}nav a svg{stroke-width:2}
+#splash{background:radial-gradient(120% 80% at 50% 35%,#FFE6EE 0,#F6F1F3 70%)}#splash svg{width:96px;height:96px}#splash p{font-weight:600}
+.stat{background:var(--soft)}.stat.b{background:#FFF1E4}
+.tag{background:#F3ECEF;font-weight:600}.tag:first-child{background:var(--soft)}
+.tip{background:#FFF4EC}
+.ctip{box-shadow:0 10px 28px rgba(40,10,25,.16);border-radius:14px}
+.legend{font-weight:600}
+.food{padding:0}.food .pic{background:#F3ECEF}
+.sheet{background:var(--bg);border-radius:26px 26px 0 0}.field input,.field textarea,.field select{border:1px solid var(--line);border-radius:12px;background:#fff}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 4px rgba(210,60,116,.14)}
+.circle-wrap{height:250px}
+.circle{width:200px;height:200px;border-radius:0;background:radial-gradient(circle at 50% 55%,rgba(244,143,177,.28),rgba(244,143,177,0) 65%);box-shadow:none;transform:scale(.82)}
+.circle svg{width:100%;height:100%;overflow:visible}
+.circle .pl,.circle .pr{transform-box:view-box;transform-origin:60px 66px;transition:transform inherit}
+#circ .pl,#circ .pr{transition-property:transform;transition-duration:inherit;transition-timing-function:ease-in-out}
+#circ.open .pl{transform:rotate(-16deg)}#circ.open .pr{transform:rotate(16deg)}
+.circle-wrap p{top:auto;bottom:0;color:var(--rose);text-shadow:none;font-size:19px}
+.bloom{position:fixed;inset:0;z-index:50;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.7),rgba(255,255,255,0) 60%);animation:bfade 1.9s ease forwards}
+.bloom svg{width:180px;height:180px;overflow:visible;animation:bgrow 1.2s cubic-bezier(.2,.9,.3,1.25) forwards}
+.bloom .pl,.bloom .pr{transform-box:view-box;transform-origin:60px 66px;animation:bopenL 1s .25s ease forwards}.bloom .pr{animation-name:bopenR}
+@keyframes bgrow{from{transform:scale(.3) translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bopenL{to{transform:rotate(-18deg)}}@keyframes bopenR{to{transform:rotate(18deg)}}
+@keyframes bfade{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 <script>
 // Lector de pantalla OMRON (dígitos de 7 segmentos).
 // Entrada: imagen en gris (Uint8Array), ancho y alto, ya recortada con el recuadro guía.
@@ -395,7 +444,7 @@ const ampm = t => { const [h, m] = t.split(':').map(Number); return ((h % 12) ||
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // ---------- datos ----------
-const DECO = '<svg class="deco" viewBox="0 0 40 40" aria-hidden="true"><g fill="#FFFFFF"><circle cx="20" cy="10" r="7"/><circle cx="29.5" cy="17" r="7"/><circle cx="26" cy="28" r="7"/><circle cx="14" cy="28" r="7"/><circle cx="10.5" cy="17" r="7"/></g><circle cx="20" cy="20" r="5" fill="#FFE7A3"/></svg>';
+const DECO = '<svg class="deco" viewBox="0 0 130 110" aria-hidden="true"><g transform="translate(4 30) rotate(-12 32 60) scale(0.95)"><path d="M32 36v26" stroke="#5E9E57" stroke-width="3" stroke-linecap="round"/><path d="M32 58c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#7DBB70"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#F48FB1"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#F9B9CF"/></g><g transform="translate(62 26) rotate(10 32 60) scale(1.0)"><path d="M32 36v26" stroke="#5E9E57" stroke-width="3" stroke-linecap="round"/><path d="M32 58c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#7DBB70"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#E25A8C"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#F48FB1"/></g><g transform="translate(34 6) rotate(0 32 60) scale(1.15)"><path d="M32 36v26" stroke="#5E9E57" stroke-width="3" stroke-linecap="round"/><path d="M32 58c-8-2-13-8-14-16 7 2 12 7 14 16z" fill="#7DBB70"/><path d="M18 12c0 14 4 25 14 25s14-11 14-25l-7 6-7-10-7 10z" fill="#D23C74"/><path d="M25 18l7-10 7 10c-1 12-3 19-7 19s-6-7-7-19z" fill="#EC6F9C"/></g></svg>';
 const KEY = 'mama-salud-v1', FKEY = 'mama-salud-fotos-v1';
 function load(k, def) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? def; } catch (e) { return def; } }
 const S = load(KEY, null) || {
@@ -481,7 +530,12 @@ function renderInicio() {
 function markTaken(id) {
   const k = dayKey(new Date());
   (S.taken[k] = S.taken[k] || {})[id] = hhmm(new Date());
-  save(); renderInicio(); toast('Anotado. ¡Muy bien!');
+  save(); renderInicio(); toast('Anotado. ¡Muy bien!'); bloom();
+}
+function bloom() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const b = document.createElement('div'); b.className = 'bloom'; b.innerHTML = $('circ').innerHTML; b.querySelector('svg').classList.add('go');
+  document.body.appendChild(b); setTimeout(() => b.remove(), 1900);
 }
 function askUndo(id) {
   const m = S.meds.find(x => x.id === id);
@@ -821,6 +875,7 @@ document.addEventListener('error', e => {
   const im = e.target; if (!(im instanceof HTMLImageElement) || !im.dataset.fb) return;
   const r = RECETAS.find(x => x.id === im.dataset.fb); if (!r) return;
   const t = document.createElement('template'); t.innerHTML = art(r).replace('class="pic"', `class="${im.className}"`);
+  im.parentElement?.querySelector('.credit')?.remove();
   im.replaceWith(t.content.firstChild);
 }, true);
 const CATS = [['des', 'Desayuno'], ['alm', 'Almuerzo'], ['cen', 'Cena'], ['ref', 'Refacción']];
@@ -889,7 +944,7 @@ function startBreath(min, done) {
     if (left <= 0) return stopBreath(true);
     phase = 1 - phase;
     circ.style.transitionDuration = phase ? '4s' : '6s';
-    circ.style.transform = phase ? 'scale(1)' : 'scale(.55)';
+    circ.style.transform = phase ? 'scale(1)' : 'scale(.82)'; circ.classList.toggle('open', !!phase);
     txt.textContent = phase ? 'Inhala…' : 'Exhala…';
     bTimer = setTimeout(step, phase ? 4000 : 6000);
   };
@@ -901,7 +956,7 @@ function startBreath(min, done) {
 }
 function stopBreath(finished) {
   clearTimeout(bTimer); clearInterval(startBreath.tk); bTimer = null;
-  $('circ').style.transitionDuration = '1.2s'; $('circ').style.transform = 'scale(.55)';
+  $('circ').style.transitionDuration = '1.2s'; $('circ').style.transform = 'scale(.82)'; $('circ').classList.remove('open');
   $('breTxt').textContent = finished ? 'Muy bien' : 'Respira';
   $('breBtn').textContent = 'Empezar'; $('breBtn').classList.add('glow');
   $('breTime').textContent = finished ? 'Lo hiciste muy bien, Aleyda. Que Dios te dé paz hoy.' : bMin + ' minuto' + (bMin > 1 ? 's' : '');
